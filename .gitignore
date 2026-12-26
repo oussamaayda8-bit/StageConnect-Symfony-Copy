@@ -1,16 +1,13 @@
-﻿/vendor/
-/var/
-/.env
-/.env.local
-/.env.*.local
-/node_modules/
-/public/build/
-.env
-.env.*
-!.env.example
 
-/public/uploads/
-/var/
+/.env
+/.env.*
+!/.env.example
+
 /vendor/
+/var/
 /node_modules/
+/public/uploads/
 /.phpunit.cache/
+
+### Symfony
+/.phpunit.result.cache
