@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Stages Sauvegardés — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('student/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Stages sauvegardés</h1>
+                <p class="dash-subtitle">Retrouvez les offres que vous avez mises de côté pour postuler au moment idéal.</p>
+            </div>
+            <div>
+                <a href="{{ path('internship_index') }}" class="btn btn-outline">
+                    <i data-lucide="search" style="width: 16px; height: 16px;"></i>
+                    Explorer d'autres offres
+                </a>
+            </div>
+        </div>
+
+        {% if savedInternships|length > 0 %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem;">
+                {% for saved in savedInternships %}
+                    {{ include('components/_internship_card.html.twig', {
+                        internship: saved.internship
+                    }) }}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card" style="padding: 4rem; text-align: center;">
+                <i data-lucide="bookmark" style="width: 50px; height: 50px; color: var(--text-subtle); margin: 0 auto 1rem;"></i>
+                <h3 style="font-size: 1.25rem; font-weight: 700;">Aucun stage sauvegardé</h3>
+                <p style="color: var(--text-muted); margin: 0.5rem auto 1.5rem; max-width: 400px;">
+                    Cliquez sur l'icône de signet sur une offre pour la retrouver facilement ici.
+                </p>
+                <a href="{{ path('internship_index') }}" class="btn btn-primary">
+                    Découvrir les offres
+                </a>
+            </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

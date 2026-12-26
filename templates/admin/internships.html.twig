@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modération des Offres — Administration{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('admin/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Modération des Offres de Stage</h1>
+                <p class="dash-subtitle">{{ internships|length }} offres répertoriées sur la plateforme.</p>
+            </div>
+        </div>
+
+        <div class="card" style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-light); background: var(--bg-main); color: var(--color-navy-800); font-weight: 700;">
+                        <th style="padding: 1rem 1.25rem;">Offre & Entreprise</th>
+                        <th style="padding: 1rem 1.25rem;">Spécialité</th>
+                        <th style="padding: 1rem 1.25rem;">Candidatures</th>
+                        <th style="padding: 1rem 1.25rem;">Statut</th>
+                        <th style="padding: 1rem 1.25rem; text-align: right;">Modération</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for off in internships %}
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 1.1rem 1.25rem;">
+                                <div style="font-weight: 700; color: var(--color-navy-950);">
+                                    <a href="{{ path('internship_show', {id: off.id}) }}">{{ off.title }}</a>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                    {{ off.company ? off.company.companyName : 'Inconnue' }} • {{ off.location }}
+                                </div>
+                            </td>
+
+                            <td style="padding: 1.1rem 1.25rem;">
+                                <span class="badge badge-neutral">{{ off.speciality }}</span>
+                            </td>
+
+                            <td style="padding: 1.1rem 1.25rem;">
+                                {{ off.applications|length }}
+                            </td>
+
+                            <td style="padding: 1.1rem 1.25rem;">
+                                {% if off.status == 'published' %}
+                                    <span class="badge badge-success">Publiée</span>
+                                {% elseif off.status == 'draft' %}
+                                    <span class="badge badge-warning">Brouillon</span>
+                                {% else %}
+                                    <span class="badge badge-neutral">Clôturée</span>
+                                {% endif %}
+                            </td>
+
+                            <td style="padding: 1.1rem 1.25rem; text-align: right;">
+                                <form action="{{ path('admin_internship_status', {id: off.id}) }}" method="POST" style="display: inline-flex; gap: 0.4rem; margin: 0;">
+                                    {% if off.status == 'published' %}
+                                        <button type="submit" name="action" value="close" class="btn btn-outline btn-sm" title="Clôturer l'offre">
+                                            Clôturer
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" name="action" value="publish" class="btn btn-success btn-sm" title="Publier l'offre">
+                                            Publier
+                                        </button>
+                                    {% endif %}
+                                    <button type="submit" name="action" value="delete" class="btn btn-danger btn-sm" onclick="return confirm('Supprimer définitivement cette offre ?');" title="Supprimer">
+                                        <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

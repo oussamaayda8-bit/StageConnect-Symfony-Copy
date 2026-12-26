@@ -1,0 +1,188 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trouver un stage — StageConnect{% endblock %}
+
+{% block body %}
+<div class="container" style="padding-top: 2rem; padding-bottom: 4rem;">
+    {# Top Breadcrumbs & Heading #}
+    <div style="margin-bottom: 2rem;">
+        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+            <a href="{{ path('app_home') }}">Accueil</a> &gt; <span>Offres de stages</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-size: 2.15rem; font-weight: 850; color: var(--text-main); letter-spacing: -0.02em;">
+                    Explorez les offres de stages
+                </h1>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+                    {{ totalCount }} offre{{ totalCount > 1 ? 's' : '' }} disponible{{ totalCount > 1 ? 's' : '' }} au Maroc
+                </p>
+            </div>
+
+            {# Sort Selector #}
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="sortSelect" style="font-size: 0.875rem; font-weight: 600; color: var(--text-muted);">Trier par :</label>
+                <select id="sortSelect" class="form-select" style="width: auto; padding: 0.45rem 2rem 0.45rem 0.85rem; font-size: 0.875rem;" onchange="updateSort(this.value)">
+                    <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Plus récentes</option>
+                    {% if app.user and is_granted('ROLE_STUDENT') %}
+                        <option value="match" {% if filters.sort == 'match' %}selected{% endif %}>Score de compatibilité</option>
+                    {% endif %}
+                    <option value="deadline" {% if filters.sort == 'deadline' %}selected{% endif %}>Date limite proche</option>
+                    <option value="views" {% if filters.sort == 'views' %}selected{% endif %}>Popularité (vues)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    {# Main Grid with Sidebar Filter and Results #}
+    <div style="display: grid; grid-template-columns: 280px 1fr; gap: 2rem; align-items: start;">
+        {# Filter Sidebar #}
+        <aside class="card" style="padding: 1.5rem; position: sticky; top: calc(var(--navbar-height) + 1rem);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem;">
+                    <i data-lucide="sliders-horizontal" style="width: 18px; height: 18px;"></i>
+                    Filtres
+                </h2>
+                <a href="{{ path('internship_index') }}" style="font-size: 0.8rem; color: var(--color-brand-600); font-weight: 600;">Réinitialiser</a>
+            </div>
+
+            <form action="{{ path('internship_index') }}" method="GET" id="filterForm">
+                <input type="hidden" name="sort" value="{{ filters.sort }}">
+
+                {# Keyword #}
+                <div class="form-group">
+                    <label class="form-label" for="qInput">Mot-clé</label>
+                    <input type="text" name="q" id="qInput" value="{{ filters.q }}" class="form-control" placeholder="Titre, techno, entreprise...">
+                </div>
+
+                {# Speciality #}
+                <div class="form-group">
+                    <label class="form-label" for="specSelect">Spécialité</label>
+                    <select name="speciality" id="specSelect" class="form-select">
+                        <option value="">Toutes les spécialités</option>
+                        {% for spec in ['Développement Web', 'Data & IA', 'Cybersécurité', 'DevOps & Cloud', 'Systèmes & Réseaux', 'Design UI/UX', 'Finance & Gestion', 'Marketing Digital'] %}
+                            <option value="{{ spec }}" {% if filters.speciality == spec %}selected{% endif %}>{{ spec }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {# Location #}
+                <div class="form-group">
+                    <label class="form-label" for="locInput">Ville</label>
+                    <input type="text" name="location" id="locInput" value="{{ filters.location }}" class="form-control" placeholder="Casablanca, Rabat, Tanger...">
+                </div>
+
+                {# Work Arrangement #}
+                <div class="form-group">
+                    <label class="form-label">Mode de travail</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                        <label class="form-check">
+                            <input type="radio" name="work_arrangement" value="" {% if not filters.work_arrangement %}checked{% endif %}>
+                            <span>Tous</span>
+                        </label>
+                        <label class="form-check">
+                            <input type="radio" name="work_arrangement" value="sur_site" {% if filters.work_arrangement == 'sur_site' %}checked{% endif %}>
+                            <span>Sur site</span>
+                        </label>
+                        <label class="form-check">
+                            <input type="radio" name="work_arrangement" value="hybride" {% if filters.work_arrangement == 'hybride' %}checked{% endif %}>
+                            <span>Hybride</span>
+                        </label>
+                        <label class="form-check">
+                            <input type="radio" name="work_arrangement" value="teletravail" {% if filters.work_arrangement == 'teletravail' %}checked{% endif %}>
+                            <span>Télétravail</span>
+                        </label>
+                    </div>
+                </div>
+
+                {# Education Level #}
+                <div class="form-group">
+                    <label class="form-label" for="levelSelect">Niveau d'études</label>
+                    <select name="education_level" id="levelSelect" class="form-select">
+                        <option value="">Tous niveaux</option>
+                        <option value="Bac+2" {% if filters.education_level == 'Bac+2' %}selected{% endif %}>Bac+2 (DUT/BTS)</option>
+                        <option value="Bac+3" {% if filters.education_level == 'Bac+3' %}selected{% endif %}>Bac+3 (Licence)</option>
+                        <option value="Bac+4" {% if filters.education_level == 'Bac+4' %}selected{% endif %}>Bac+4 (Master 1)</option>
+                        <option value="Bac+5" {% if filters.education_level == 'Bac+5' %}selected{% endif %}>Bac+5 (Ingénieur / Master 2)</option>
+                    </select>
+                </div>
+
+                {# Duration #}
+                <div class="form-group">
+                    <label class="form-label" for="durSelect">Durée du stage</label>
+                    <select name="duration" id="durSelect" class="form-select">
+                        <option value="">Toutes durées</option>
+                        <option value="2 mois" {% if filters.duration == '2 mois' %}selected{% endif %}>2 mois (Stage ouvrier / d'initiation)</option>
+                        <option value="3 mois" {% if filters.duration == '3 mois' %}selected{% endif %}>3 mois (Stage d'application)</option>
+                        <option value="6 mois" {% if filters.duration == '6 mois' %}selected{% endif %}>4 à 6 mois (Stage PFE)</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem;">
+                    <i data-lucide="filter" style="width: 16px; height: 16px;"></i>
+                    Appliquer les filtres
+                </button>
+            </form>
+        </aside>
+
+        {# Results Listings #}
+        <div>
+            {% if internships|length > 0 %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem;">
+                    {% for internship in internships %}
+                        {% set match_info = matches[internship.id] ?? null %}
+                        {{ include('components/_internship_card.html.twig', {
+                            internship: internship,
+                            match_info: match_info
+                        }) }}
+                    {% endfor %}
+                </div>
+
+                {# Pagination #}
+                {% if totalPages > 1 %}
+                    <div style="display: flex; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 3rem;">
+                        {% if currentPage > 1 %}
+                            <a href="{{ path('internship_index', filters|merge({'page': currentPage - 1})) }}" class="btn btn-outline btn-sm">
+                                <i data-lucide="chevron-left" style="width: 16px; height: 16px;"></i> Précédent
+                            </a>
+                        {% endif %}
+
+                        {% for p in 1..totalPages %}
+                            <a href="{{ path('internship_index', filters|merge({'page': p})) }}" class="btn btn-sm {% if p == currentPage %}btn-primary{% else %}btn-outline{% endif %}" style="min-width: 38px;">
+                                {{ p }}
+                            </a>
+                        {% endfor %}
+
+                        {% if currentPage < totalPages %}
+                            <a href="{{ path('internship_index', filters|merge({'page': currentPage + 1})) }}" class="btn btn-outline btn-sm">
+                                Suivant <i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="card" style="padding: 4rem 2rem; text-align: center;">
+                    <div style="width: 60px; height: 60px; border-radius: 999px; background: var(--bg-subtle); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; color: var(--text-muted);">
+                        <i data-lucide="search-x" style="width: 30px; height: 30px;"></i>
+                    </div>
+                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">Aucune offre ne correspond à vos critères</h3>
+                    <p style="color: var(--text-muted); font-size: 0.925rem; max-width: 450px; margin: 0.5rem auto 1.5rem;">
+                        Essayez d'élargir votre recherche en retirant certains filtres ou en modifiant les mots-clés.
+                    </p>
+                    <a href="{{ path('internship_index') }}" class="btn btn-outline">
+                        Réinitialiser tous les filtres
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateSort(sortValue) {
+        var form = document.getElementById('filterForm');
+        form.querySelector('input[name="sort"]').value = sortValue;
+        form.submit();
+    }
+</script>
+{% endblock %}

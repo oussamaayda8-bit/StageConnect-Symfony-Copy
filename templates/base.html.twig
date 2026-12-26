@@ -1,24 +1,349 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="{{ app.request.locale|default('fr') }}" dir="{{ app.request.locale == 'ar' ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StageConnect — Le stage qui correspond à votre avenir{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Plateforme intelligente de mise en relation entre étudiants et entreprises pour la recherche et la gestion des stages au Maroc.{% endblock %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%232563EB%22/><path d=%22M28 65 L48 35 L72 65 M40 54 L60 54%22 stroke=%22white%22 stroke-width=%228%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22/></svg>">
+    
+    <!-- Google Fonts: Plus Jakarta Sans, Inter & Noto Naskh Arabic (RTL) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
+    {# ====================================================================
+       CRITICAL: Anti-Flash Early Init — runs before page paint
+       - Dark Mode: reads localStorage, applies .dark to <html>
+       - Sidebar: reads localStorage, applies sidebar-is-collapsed
+       ==================================================================== #}
+    <script>
+        (function() {
+            try {
+                // 1. Dark Mode
+                var storedTheme = localStorage.getItem('stageconnect_theme');
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = storedTheme || (prefersDark ? 'dark' : 'light');
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                }
+                // 2. Sidebar collapsed state
+                if (localStorage.getItem('stageconnect_sidebar_collapsed') === 'true') {
+                    document.documentElement.classList.add('sidebar-is-collapsed');
+                }
+            } catch(e) {}
+        })();
+    </script>
+
+    {% block stylesheets %}
+    {% endblock %}
+
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
+    {# Harmonized Global Header / Navbar #}
+    {% block navbar %}
+        {{ include('components/_navbar.html.twig') }}
+    {% endblock %}
+
+    {# Flash Alerts #}
+    {% block flashes %}
+    <div class="container" style="margin-top: 1.5rem; margin-bottom: 0;">
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                <i data-lucide="check-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <div>{{ message }}</div>
+            </div>
+        {% endfor %}
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger">
+                <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <div>{{ message }}</div>
+            </div>
+        {% endfor %}
+        {% for message in app.flashes('warning') %}
+            <div class="alert alert-warning">
+                <i data-lucide="alert-triangle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <div>{{ message }}</div>
+            </div>
+        {% endfor %}
+        {% for message in app.flashes('info') %}
+            <div class="alert alert-info">
+                <i data-lucide="info" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                <div>{{ message }}</div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endblock %}
+
+    {# Main Body Content #}
+    <main style="flex: 1;">
         {% block body %}{% endblock %}
-    </body>
+    </main>
+
+    {# Professional Footer #}
+    {% block footer %}
+    <footer style="background: var(--color-navy-950); color: #94a3b8; border-top: 1px solid var(--color-navy-800); padding: 4rem 0 2rem; margin-top: 4rem;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.5rem; margin-bottom: 3rem;">
+                <div>
+                    <div class="sc-logo" style="color: #ffffff; margin-bottom: 1rem;">
+                        <div class="sc-logo-icon">
+                            <i data-lucide="layers" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <div class="sc-logo-text">Stage<span style="color: var(--color-brand-500);">Connect</span></div>
+                    </div>
+                    <p style="font-size: 0.875rem; line-height: 1.6; color: #94a3b8; margin-bottom: 1.25rem;">
+                        La plateforme de référence reliant les talents étudiants aux entreprises innovantes au Maroc pour des stages pré-embauche et PFE réussis.
+                    </p>
+                    <div style="display: flex; gap: 0.75rem;">
+                        <span class="badge badge-primary">Maroc 🇲🇦</span>
+                        <span class="badge badge-success">Smart Matching</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="color: #ffffff; font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em;">Étudiants</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.875rem;">
+                        <li><a href="{{ path('internship_index') }}" style="color: #cbd5e1; hover: color: #fff;">Explorer les stages</a></li>
+                        <li><a href="{{ path('app_register_student') }}" style="color: #cbd5e1;">Créer un profil étudiant</a></li>
+                        <li><a href="{{ path('internship_index', {speciality: 'Développement Web'}) }}" style="color: #cbd5e1;">Stages Développement Web</a></li>
+                        <li><a href="{{ path('internship_index', {speciality: 'Data & IA'}) }}" style="color: #cbd5e1;">Stages Data & IA</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="color: #ffffff; font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em;">Entreprises</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.875rem;">
+                        <li><a href="{{ path('app_register_company') }}" style="color: #cbd5e1;">Publier une offre de stage</a></li>
+                        <li><a href="{{ path('app_how_it_works') }}" style="color: #cbd5e1;">Comment recruter</a></li>
+                        <li><a href="{{ path('app_login') }}" style="color: #cbd5e1;">Espace recruteur</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 style="color: #ffffff; font-size: 0.95rem; font-weight: 700; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.05em;">StageConnect</h4>
+                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem; font-size: 0.875rem;">
+                        <li><a href="{{ path('app_how_it_works') }}" style="color: #cbd5e1;">À propos de nous</a></li>
+                        <li><span style="color: #cbd5e1;">Casablanca, Technopark</span></li>
+                        <li><span style="color: #cbd5e1;">support@stageconnect.ma</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div style="border-top: 1px solid var(--color-navy-800); padding-top: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.8rem; color: #64748b;">
+                <p>&copy; {{ "now"|date("Y") }} StageConnect Maroc. Tous droits réservés.</p>
+                <p>Développé avec Symfony 7 & Doctrine ORM.</p>
+            </div>
+        </div>
+    </footer>
+    {% endblock %}
+
+    <script>
+        function toggleMobileMenu() {
+            var drawer = document.getElementById('mobileDrawer');
+            if (drawer.style.display === 'none' || drawer.style.display === '') {
+                drawer.style.display = 'block';
+            } else {
+                drawer.style.display = 'none';
+            }
+        }
+
+        // =========================================================================
+        // Dashboard Sidebar Controller (Collapsible Desktop + Mobile Drawer)
+        // =========================================================================
+        function initDashboardSidebar() {
+            var sidebar = document.getElementById('dashSidebar');
+            if (!sidebar) return;
+
+            var toggleBtn = document.getElementById('dashSidebarToggleBtn');
+            var mobileBtn = document.getElementById('dashMobileSidebarBtn');
+            var closeBtn = document.getElementById('dashSidebarCloseBtn');
+            var backdrop = document.getElementById('dashSidebarBackdrop');
+
+            // 1. Sync Desktop Collapsed State from localStorage
+            var isCollapsed = localStorage.getItem('stageconnect_sidebar_collapsed') === 'true';
+            if (isCollapsed) {
+                sidebar.classList.add('collapsed');
+                document.body.classList.add('sidebar-is-collapsed');
+                document.documentElement.classList.add('sidebar-is-collapsed');
+            } else {
+                sidebar.classList.remove('collapsed');
+                document.body.classList.remove('sidebar-is-collapsed');
+                document.documentElement.classList.remove('sidebar-is-collapsed');
+            }
+
+            // 2. Desktop Toggle Action
+            if (toggleBtn) {
+                toggleBtn.onclick = function(e) {
+                    e.preventDefault();
+                    var currentlyCollapsed = sidebar.classList.contains('collapsed');
+                    if (currentlyCollapsed) {
+                        sidebar.classList.remove('collapsed');
+                        document.body.classList.remove('sidebar-is-collapsed');
+                        document.documentElement.classList.remove('sidebar-is-collapsed');
+                        localStorage.setItem('stageconnect_sidebar_collapsed', 'false');
+                    } else {
+                        sidebar.classList.add('collapsed');
+                        document.body.classList.add('sidebar-is-collapsed');
+                        document.documentElement.classList.add('sidebar-is-collapsed');
+                        localStorage.setItem('stageconnect_sidebar_collapsed', 'true');
+                    }
+                    if (window.lucide) {
+                        window.lucide.createIcons();
+                    }
+                };
+            }
+
+            // 3. Mobile Open Action
+            if (mobileBtn) {
+                mobileBtn.onclick = function(e) {
+                    e.preventDefault();
+                    sidebar.classList.add('mobile-open');
+                    if (backdrop) backdrop.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                };
+            }
+
+            // 4. Mobile Close Action
+            function closeMobileSidebar() {
+                sidebar.classList.remove('mobile-open');
+                if (backdrop) backdrop.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            if (closeBtn) {
+                closeBtn.onclick = function(e) {
+                    e.preventDefault();
+                    closeMobileSidebar();
+                };
+            }
+
+            if (backdrop) {
+                backdrop.onclick = function() {
+                    closeMobileSidebar();
+                };
+            }
+
+            // Close mobile drawer when clicking navigation links
+            var navLinks = sidebar.querySelectorAll('.dash-nav-item a, .dash-sidebar-footer a');
+            navLinks.forEach(function(link) {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth < 768) {
+                        closeMobileSidebar();
+                    }
+                });
+            });
+
+            // Re-initialize Lucide Icons
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // Dark Mode Controller
+        // =========================================================================
+        function initThemeToggle() {
+            var btn = document.getElementById('themeToggleBtn');
+            var icon = document.getElementById('themeToggleIcon');
+            if (!btn) return;
+
+            // Sync button icon with current theme
+            var isDark = document.documentElement.classList.contains('dark');
+            if (icon) icon.textContent = isDark ? '🌙' : '☀️';
+            btn.title = isDark ? 'Passer en mode clair' : 'Passer en mode sombre';
+
+            btn.onclick = function() {
+                var nowDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('stageconnect_theme', nowDark ? 'dark' : 'light');
+                if (icon) icon.textContent = nowDark ? '🌙' : '☀️';
+                btn.title = nowDark ? 'Passer en mode clair' : 'Passer en mode sombre';
+                btn.setAttribute('aria-label', btn.title);
+            };
+        }
+
+        // =========================================================================
+        // Language Switcher Dropdown Controller
+        // =========================================================================
+        function initLangSwitcher() {
+            var wrapper = document.getElementById('langSwitcher');
+            var btn = document.getElementById('langSwitcherBtn');
+            var dropdown = document.getElementById('langSwitcherDropdown');
+            if (!wrapper || !btn || !dropdown) return;
+
+            btn.onclick = function(e) {
+                e.stopPropagation();
+                var isOpen = wrapper.classList.toggle('open');
+                btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            };
+
+            // Close on outside click
+            document.addEventListener('click', function(e) {
+                if (!wrapper.contains(e.target)) {
+                    wrapper.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            // Close on Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    wrapper.classList.remove('open');
+                    btn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
+        // =========================================================================
+        // System dark mode preference watcher (real-time OS theme change)
+        // =========================================================================
+        function watchSystemTheme() {
+            try {
+                var mq = window.matchMedia('(prefers-color-scheme: dark)');
+                mq.addEventListener('change', function(e) {
+                    // Only react if user hasn't manually set a preference
+                    if (!localStorage.getItem('stageconnect_theme')) {
+                        if (e.matches) {
+                            document.documentElement.classList.add('dark');
+                        } else {
+                            document.documentElement.classList.remove('dark');
+                        }
+                        var icon = document.getElementById('themeToggleIcon');
+                        if (icon) icon.textContent = e.matches ? '🌙' : '☀️';
+                    }
+                });
+            } catch(e) {}
+        }
+
+        function initAll() {
+            if (window.lucide) {
+                window.lucide.createIcons();
+            }
+            initDashboardSidebar();
+            initThemeToggle();
+            initLangSwitcher();
+            watchSystemTheme();
+        }
+
+        document.addEventListener('DOMContentLoaded', initAll);
+        document.addEventListener('turbo:load', initAll);
+    </script>
+
+    {# ================================================================
+       AI CHAT WIDGET — Chatbot flottant StageConnect AI
+       Visible uniquement pour les utilisateurs connectés
+       Script chargé via app.js (AssetMapper)
+       ================================================================ #}
+    {% if app.user %}
+        {{ include('components/_ai_chat_widget.html.twig') }}
+    {% endif %}
+</body>
 </html>

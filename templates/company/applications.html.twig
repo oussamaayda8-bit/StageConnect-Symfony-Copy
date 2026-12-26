@@ -1,0 +1,238 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Candidatures — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('company/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Candidatures et vivier de talents</h1>
+                <p class="dash-subtitle">Évaluez vos candidats, examinez leurs CVs, mettez à jour leur statut et organisez les entretiens.</p>
+            </div>
+            <div>
+                <a href="{{ path('company_internships') }}" class="btn btn-outline">
+                    Voir mes offres
+                </a>
+            </div>
+        </div>
+
+        {# Filters Bar #}
+        <div class="card" style="padding: 1.25rem; margin-bottom: 2rem;">
+            <form action="{{ path('company_applications') }}" method="GET" style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px;">
+                    <label class="form-label" for="offerSelect">Filtrer par offre de stage :</label>
+                    <select name="offer" id="offerSelect" class="form-select" onchange="this.form.submit()">
+                        <option value="">Toutes mes offres actives et passées</option>
+                        {% for off in company.internships %}
+                            <option value="{{ off.id }}" {% if selectedOffer == off.id %}selected{% endif %}>
+                                {{ off.title }} ({{ off.applications|length }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="min-width: 200px;">
+                    <label class="form-label" for="statusFilterSelect">Filtrer par statut :</label>
+                    <select name="status" id="statusFilterSelect" class="form-select" onchange="this.form.submit()">
+                        <option value="">Tous les statuts</option>
+                        <option value="envoyee" {% if selectedStatus == 'envoyee' %}selected{% endif %}>Nouvelles (Envoyée)</option>
+                        <option value="en_examen" {% if selectedStatus == 'en_examen' %}selected{% endif %}>En cours d'examen</option>
+                        <option value="preselectionnee" {% if selectedStatus == 'preselectionnee' %}selected{% endif %}>Présélectionnée</option>
+                        <option value="entretien" {% if selectedStatus == 'entretien' %}selected{% endif %}>Entretien programmé</option>
+                        <option value="acceptee" {% if selectedStatus == 'acceptee' %}selected{% endif %}>Acceptée</option>
+                        <option value="refusee" {% if selectedStatus == 'refusee' %}selected{% endif %}>Refusée</option>
+                    </select>
+                </div>
+
+                <div style="align-self: flex-end;">
+                    <a href="{{ path('company_applications') }}" class="btn btn-ghost btn-sm">Réinitialiser</a>
+                </div>
+            </form>
+        </div>
+
+        {# Applications List #}
+        {% if applications|length > 0 %}
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                {% for app in applications %}
+                    {% set scoreInfo = scores[app.id] ?? null %}
+                    <div class="card" style="padding: 1.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1.25rem;">
+                            {# Candidate Info #}
+                            <div style="display: flex; gap: 1.25rem; align-items: flex-start;">
+                                <div class="dash-avatar" style="width: 52px; height: 52px; font-size: 1.15rem; flex-shrink: 0;">
+                                    {{ app.student ? app.student.firstName|slice(0, 1)|upper ~ app.student.lastName|slice(0, 1)|upper : 'ET' }}
+                                </div>
+                                <div>
+                                    <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.25rem;">
+                                        <h2 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy-950);">
+                                            {{ app.student ? app.student.fullName : 'Candidat' }}
+                                        </h2>
+                                        {% if scoreInfo %}
+                                            <span class="match-badge {{ scoreInfo.color }}" title="Score d'adéquation avec votre offre">
+                                                <i data-lucide="sparkles" style="width: 13px; height: 13px;"></i>
+                                                {{ scoreInfo.score }}% Match
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 0.5rem;">
+                                        <span><i data-lucide="graduation-cap" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i> {{ app.student ? app.student.university : 'Non renseigné' }} ({{ app.student ? app.student.educationLevel : '' }})</span>
+                                        <span><i data-lucide="tag" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i> {{ app.student ? app.student.speciality : '' }}</span>
+                                        <span><i data-lucide="map-pin" style="width: 14px; height: 14px; display: inline-block; vertical-align: middle;"></i> {{ app.student ? app.student.location : '' }}</span>
+                                    </div>
+
+                                    <div style="font-size: 0.825rem; color: var(--color-brand-600); font-weight: 600;">
+                                        Offre ciblée : {{ app.internship.title }}
+                                    </div>
+
+                                    {# Student skills badges #}
+                                    {% if app.student and app.student.skills|length > 0 %}
+                                        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.65rem;">
+                                            {% for stSkill in app.student.skills %}
+                                                <span class="badge badge-neutral" style="font-size: 0.75rem;">
+                                                    {{ stSkill.skill.name }} ({{ stSkill.level }})
+                                                </span>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {# Current Status & CV #}
+                            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.75rem;">
+                                <span class="badge {{ app.statusBadgeClass }}" style="font-size: 0.85rem; padding: 0.45rem 1rem;">
+                                    {{ app.statusLabel }}
+                                </span>
+
+                                <div style="display: flex; gap: 0.5rem;">
+                                    {% if app.resumePath %}
+                                        <a href="{{ asset(app.resumePath) }}" target="_blank" class="btn btn-outline btn-sm">
+                                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                                            Télécharger le CV
+                                        </a>
+                                    {% endif %}
+                                    {% if app.student and app.student.linkedinUrl %}
+                                        <a href="{{ app.student.linkedinUrl }}" target="_blank" class="btn btn-ghost btn-sm" title="LinkedIn">
+                                            <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {# Cover Letter #}
+                        {% if app.coverLetter %}
+                            <details style="margin-top: 1.25rem; font-size: 0.875rem;">
+                                <summary style="cursor: pointer; color: var(--color-brand-600); font-weight: 600;">
+                                    Lire la lettre de motivation du candidat
+                                </summary>
+                                <div style="margin-top: 0.5rem; padding: 1rem; background: var(--bg-subtle); border-radius: var(--radius-md); color: var(--color-navy-800); white-space: pre-line; line-height: 1.6;">
+                                    {{ app.coverLetter }}
+                                </div>
+                            </details>
+                        {% endif %}
+
+                        {# Interview banner if already scheduled #}
+                        {% if app.status == 'entretien' and app.interviewDate %}
+                            <div style="margin-top: 1.25rem; padding: 0.85rem 1rem; background: var(--color-purple-50); border: 1px solid var(--color-purple-100); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: var(--color-purple-700);">
+                                <div>
+                                    <i data-lucide="calendar" style="width: 16px; height: 16px; display: inline-block; vertical-align: middle;"></i>
+                                    <strong>Entretien fixé :</strong> {{ app.interviewDate|date('d/m/Y à H:i') }}
+                                    {% if app.interviewLocation %}— Lien : {{ app.interviewLocation }}{% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {# Action Bar: Status Updater & Interview Scheduler #}
+                        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-light); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                                Candidature reçue le {{ app.appliedAt|date('d/m/Y à H:i') }}
+                            </div>
+
+                            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+                                {# Update Status Form #}
+                                <form action="{{ path('company_application_update_status', {id: app.id}) }}" method="POST" style="display: flex; gap: 0.5rem; align-items: center; margin: 0;">
+                                    <select name="status" class="form-select" style="width: auto; padding: 0.4rem 2rem 0.4rem 0.75rem; font-size: 0.85rem;">
+                                        <option value="en_examen" {% if app.status == 'en_examen' %}selected{% endif %}>Passer en examen</option>
+                                        <option value="preselectionnee" {% if app.status == 'preselectionnee' %}selected{% endif %}>Présélectionner</option>
+                                        <option value="acceptee" {% if app.status == 'acceptee' %}selected{% endif %}>Accepter (Offre retenue)</option>
+                                        <option value="refusee" {% if app.status == 'refusee' %}selected{% endif %}>Refuser</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline btn-sm">Mettre à jour</button>
+                                </form>
+
+                                {# Schedule Interview Button #}
+                                <button type="button" class="btn btn-primary btn-sm" onclick="openInterviewModal('{{ app.id }}', '{{ app.student ? app.student.fullName|escape('js') : 'Candidat' }}')">
+                                    <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
+                                    Planifier un entretien
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card" style="padding: 4rem; text-align: center;">
+                <i data-lucide="users" style="width: 50px; height: 50px; color: var(--text-subtle); margin: 0 auto 1rem;"></i>
+                <h3 style="font-size: 1.25rem; font-weight: 700;">Aucun candidat trouvé</h3>
+                <p style="color: var(--text-muted); margin: 0.5rem auto 1.5rem; max-width: 400px;">
+                    Aucune candidature ne correspond aux filtres sélectionnés.
+                </p>
+                <a href="{{ path('company_applications') }}" class="btn btn-outline">
+                    Réinitialiser les filtres
+                </a>
+            </div>
+        {% endif %}
+    </main>
+</div>
+
+{# Interview Scheduling Modal #}
+<div class="sc-modal-backdrop" id="interviewModal">
+    <div class="sc-modal-box">
+        <div class="card-header">
+            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--color-navy-950);">
+                Planifier un entretien avec <span id="candidateNameSpan"></span>
+            </h3>
+            <button type="button" onclick="closeInterviewModal()" style="background: none; border: none; cursor: pointer; color: var(--text-muted);">
+                <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+
+        <form id="interviewForm" method="POST" action="">
+            <div class="card-body">
+                <div class="form-group">
+                    <label class="form-label" for="interviewDate">Date et heure de l'entretien <span class="req">*</span></label>
+                    <input type="datetime-local" name="interviewDate" id="interviewDate" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="interviewLocation">Lieu ou Lien Visioconférence (Google Meet, Teams, etc.)</label>
+                    <input type="text" name="interviewLocation" id="interviewLocation" class="form-control" placeholder="ex. https://meet.google.com/xyz-abcd-efg ou Siège Casanearshore Tour 3" required>
+                </div>
+            </div>
+
+            <div class="card-footer" style="display: flex; justify-content: flex-end; gap: 0.75rem;">
+                <button type="button" class="btn btn-outline" onclick="closeInterviewModal()">Annuler</button>
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="calendar" style="width: 15px; height: 15px;"></i>
+                    Confirmer l'entretien
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openInterviewModal(appId, candidateName) {
+        document.getElementById('candidateNameSpan').innerText = candidateName;
+        document.getElementById('interviewForm').action = '/entreprise/candidatures/' + appId + '/entretien';
+        document.getElementById('interviewModal').classList.add('active');
+    }
+    function closeInterviewModal() {
+        document.getElementById('interviewModal').classList.remove('active');
+    }
+</script>
+{% endblock %}

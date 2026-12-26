@@ -1,0 +1,292 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord Étudiant — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('student/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+
+        {# ── Header ── #}
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">{{ 'dashboard.welcome'|trans }}, {{ student ? student.firstName : 'Étudiant' }} 👋</h1>
+                <p class="dash-subtitle">Voici l'état d'avancement de vos candidatures et les opportunités adaptées à votre profil.</p>
+            </div>
+            <div>
+                <a href="{{ path('internship_index') }}" class="btn btn-primary">
+                    <i data-lucide="search" style="width:16px;height:16px;" aria-hidden="true"></i>
+                    {{ 'nav.find_internship'|trans }}
+                </a>
+            </div>
+        </div>
+
+        {# ── Upcoming Interview Banner (shown only when there is one) ── #}
+        {% if upcomingInterview is defined and upcomingInterview %}
+            <div class="upcoming-interview-banner" role="alert">
+                <div style="display:flex;align-items:center;gap:0.6rem;">
+                    <i data-lucide="calendar-check" style="width:20px;height:20px;color:var(--color-purple-500);" aria-hidden="true"></i>
+                    <div>
+                        <div style="font-weight:700;font-size:0.9rem;">
+                            Entretien à venir — {{ upcomingInterview.internship.title }}
+                        </div>
+                        <div style="font-size:0.8rem;color:var(--text-muted);">
+                            {{ upcomingInterview.internship.company ? upcomingInterview.internship.company.companyName : '' }}
+                            &nbsp;·&nbsp;
+                            {{ upcomingInterview.interviewDate|date('l d/m/Y à H:i') }}
+                            {% if upcomingInterview.interviewLocation %}
+                                &nbsp;·&nbsp; {{ upcomingInterview.interviewLocation }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ path('student_applications') }}" class="btn btn-sm"
+                   style="background:var(--color-purple-100);color:var(--color-purple-700);font-weight:600;white-space:nowrap;">
+                    Voir les détails
+                </a>
+            </div>
+        {% endif %}
+
+        {# ── Profile Completion Bar ── #}
+        {% set completion = student ? student.profileCompletionPercentage : 0 %}
+        <div class="card" style="padding:1.5rem;margin-bottom:2rem;background:var(--bg-card);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+                <div style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:0.95rem;">
+                    <i data-lucide="check-circle-2" style="width:18px;height:18px;color:var(--color-brand-600);" aria-hidden="true"></i>
+                    <span>{{ 'dashboard.profile_completion'|trans }}</span>
+                </div>
+                <span style="font-weight:800;color:var(--color-brand-600);font-size:1rem;">{{ completion }}%</span>
+            </div>
+
+            <div role="progressbar" aria-valuenow="{{ completion }}" aria-valuemin="0" aria-valuemax="100"
+                 style="height:8px;background:var(--bg-subtle);border-radius:99px;overflow:hidden;margin-bottom:0.75rem;">
+                <div style="width:{{ completion }}%;height:100%;
+                            background:linear-gradient(90deg,var(--color-brand-600),var(--color-brand-500));
+                            border-radius:99px;transition:width 0.5s ease;"></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.825rem;color:var(--text-muted);flex-wrap:wrap;gap:0.5rem;">
+                {% if completion < 100 %}
+                    <span>💡 Astuce : Ajoutez votre CV et toutes vos compétences techniques pour maximiser votre score de matching.</span>
+                    {# Profile gaps modal trigger #}
+                    {% if profileGaps is defined and profileGaps|length > 0 %}
+                        <button type="button"
+                                onclick="document.getElementById('profileGapsModal').style.display='flex'"
+                                style="background:none;border:none;color:var(--color-brand-600);font-weight:600;cursor:pointer;font-size:0.825rem;padding:0;">
+                            Compléter mon profil ({{ profileGaps|length }} élément{{ profileGaps|length > 1 ? 's' : '' }}) →
+                        </button>
+                    {% else %}
+                        <a href="{{ path('student_profile') }}" style="color:var(--color-brand-600);font-weight:600;">Compléter mon profil →</a>
+                    {% endif %}
+                {% else %}
+                    <span style="color:var(--color-emerald-700);font-weight:600;">🎉 Bravo ! Votre profil est complet et optimal pour les recruteurs.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        {# ── Stat Cards (clickable, filtered links) ── #}
+        <div class="stats-grid" style="margin-bottom:2rem;">
+
+            <a href="{{ path('student_applications') }}" class="stat-card stat-card--link" aria-label="Voir toutes mes candidatures">
+                <div class="stat-icon blue">
+                    <i data-lucide="send" style="width:24px;height:24px;" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ countTotal }}</div>
+                    <div class="stat-label">{{ 'dashboard.stats_submitted'|trans }}</div>
+                </div>
+                <i data-lucide="chevron-right" class="stat-card-arrow" aria-hidden="true"></i>
+            </a>
+
+            <a href="{{ path('student_applications') }}?status=en_examen" class="stat-card stat-card--link" aria-label="Candidatures en cours d'examen">
+                <div class="stat-icon amber">
+                    <i data-lucide="hourglass" style="width:24px;height:24px;" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ countReview }}</div>
+                    <div class="stat-label">{{ 'dashboard.stats_review'|trans }}</div>
+                </div>
+                <i data-lucide="chevron-right" class="stat-card-arrow" aria-hidden="true"></i>
+            </a>
+
+            <a href="{{ path('student_applications') }}?status=entretien" class="stat-card stat-card--link" aria-label="Entretiens programmés">
+                <div class="stat-icon purple">
+                    <i data-lucide="calendar" style="width:24px;height:24px;" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ countInterviews }}</div>
+                    <div class="stat-label">{{ 'dashboard.stats_interviews'|trans }}</div>
+                </div>
+                <i data-lucide="chevron-right" class="stat-card-arrow" aria-hidden="true"></i>
+            </a>
+
+            <a href="{{ path('student_applications') }}?status=acceptee" class="stat-card stat-card--link" aria-label="Propositions acceptées">
+                <div class="stat-icon emerald">
+                    <i data-lucide="award" style="width:24px;height:24px;" aria-hidden="true"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ countAccepted }}</div>
+                    <div class="stat-label">{{ 'dashboard.stats_accepted'|trans }}</div>
+                </div>
+                <i data-lucide="chevron-right" class="stat-card-arrow" aria-hidden="true"></i>
+            </a>
+
+        </div>
+
+        {# ── Recommended Internships Grid ── #}
+        <div style="margin-bottom:2.5rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+                <div>
+                    <h2 style="font-size:1.35rem;font-weight:800;color:var(--text-main);">
+                        {{ 'dashboard.recommended_for_you'|trans }}
+                    </h2>
+                    <p style="font-size:0.85rem;color:var(--text-muted);margin:0;">
+                        Sélectionnés d'après vos compétences et vos préférences
+                    </p>
+                </div>
+                <a href="{{ path('internship_index', {sort: 'match'}) }}" class="btn btn-outline btn-sm">
+                    Voir plus de recommandations
+                </a>
+            </div>
+
+            {% if topRecommendations|length > 0 %}
+                {# auto-fill grid: no orphan 4th column, responsive #}
+                <div class="recommendations-grid">
+                    {% for rec in topRecommendations %}
+                        {{ include('components/_internship_card.html.twig', {
+                            internship: rec.internship,
+                            match_info: rec.match
+                        }) }}
+                    {% endfor %}
+                </div>
+            {% else %}
+                {# Empty state with clear CTA #}
+                <div class="card empty-state" style="padding:3rem;text-align:center;">
+                    <i data-lucide="sparkles" style="width:40px;height:40px;color:var(--text-subtle);margin:0 auto 1rem;" aria-hidden="true"></i>
+                    <p style="font-weight:600;color:var(--text-main);margin-bottom:0.4rem;">Aucune recommandation pour l'instant</p>
+                    <p style="color:var(--text-muted);font-size:0.875rem;margin-bottom:1.25rem;">
+                        Renseignez vos compétences dans votre profil pour obtenir des recommandations sur-mesure.
+                    </p>
+                    <a href="{{ path('student_skills') }}" class="btn btn-primary btn-sm">Ajouter mes compétences</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {# ── Recent Applications Timeline ── #}
+        <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+                <h2 style="font-size:1.35rem;font-weight:800;color:var(--text-main);">
+                    {{ 'dashboard.recent_activity'|trans }}
+                </h2>
+                <a href="{{ path('student_applications') }}" class="btn btn-outline btn-sm">
+                    {{ 'dashboard.applications'|trans }}
+                </a>
+            </div>
+
+            <div class="card" style="padding:1.5rem;">
+                {% if recentApplications|length > 0 %}
+                    <div style="display:flex;flex-direction:column;gap:0;">
+                        {% for app in recentApplications %}
+                            <div class="timeline-item{% if not loop.last %} timeline-item--border{% endif %}">
+                                {# Status dot #}
+                                <div class="timeline-dot timeline-dot--{{ app.status }}" aria-hidden="true"></div>
+
+                                <div style="flex:1;min-width:0;">
+                                    <div style="font-weight:700;font-size:0.95rem;color:var(--text-main);">
+                                        <a href="{{ path('internship_show', {id: app.internship.id}) }}"
+                                           style="color:inherit;text-decoration:none;"
+                                           class="hover-underline">
+                                            {{ app.internship.title }}
+                                        </a>
+                                    </div>
+                                    <div style="font-size:0.825rem;color:var(--text-muted);margin-top:0.15rem;">
+                                        {{ app.internship.company ? app.internship.company.companyName : '' }}
+                                        &nbsp;·&nbsp; Envoyée le {{ app.appliedAt|date('d/m/Y') }}
+                                    </div>
+                                </div>
+
+                                <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;">
+                                    {% if app.interviewDate %}
+                                        <div class="interview-pill">
+                                            <i data-lucide="video" style="width:13px;height:13px;" aria-hidden="true"></i>
+                                            Entretien le {{ app.interviewDate|date('d/m/Y à H:i') }}
+                                        </div>
+                                    {% endif %}
+                                    <span class="badge {{ app.statusBadgeClass }}">{{ app.statusLabel }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state" style="text-align:center;padding:2.5rem;">
+                        <i data-lucide="inbox" style="width:36px;height:36px;color:var(--text-subtle);margin:0 auto 0.75rem;" aria-hidden="true"></i>
+                        <p style="color:var(--text-muted);margin-bottom:1rem;">Vous n'avez pas encore envoyé de candidature.</p>
+                        <a href="{{ path('internship_index') }}" class="btn btn-primary btn-sm">Trouver une offre maintenant</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+</div>
+
+{# ── Profile Gaps Modal ── #}
+{% if profileGaps is defined and profileGaps|length > 0 %}
+<div id="profileGapsModal"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="profileGapsTitle"
+     style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.5);
+            align-items:center;justify-content:center;padding:1rem;">
+    <div style="background:var(--bg-card);border-radius:var(--radius-lg);padding:2rem;
+                max-width:460px;width:100%;box-shadow:var(--shadow-xl);position:relative;">
+        <button onclick="document.getElementById('profileGapsModal').style.display='none'"
+                aria-label="Fermer"
+                style="position:absolute;top:1rem;right:1rem;background:none;border:none;
+                       cursor:pointer;color:var(--text-muted);font-size:1.25rem;line-height:1;">✕</button>
+
+        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1.25rem;">
+            <i data-lucide="user-check" style="width:22px;height:22px;color:var(--color-brand-600);" aria-hidden="true"></i>
+            <h2 id="profileGapsTitle" style="font-size:1.1rem;font-weight:800;margin:0;">
+                Éléments manquants dans votre profil
+            </h2>
+        </div>
+
+        <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1.25rem;">
+            Compléter ces sections augmentera votre score de matching et vos chances d'être contacté.
+        </p>
+
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0.6rem;">
+            {% for gap in profileGaps %}
+                <li>
+                    <a href="{{ path(gap.route) }}"
+                       style="display:flex;align-items:center;gap:0.75rem;
+                              padding:0.65rem 0.9rem;border-radius:var(--radius-md);
+                              background:var(--bg-subtle);color:var(--text-main);
+                              text-decoration:none;font-weight:500;font-size:0.875rem;
+                              transition:background 0.15s;">
+                        <i data-lucide="{{ gap.icon }}" style="width:16px;height:16px;color:var(--color-brand-600);flex-shrink:0;" aria-hidden="true"></i>
+                        <span>{{ gap.label }}</span>
+                        <i data-lucide="arrow-right" style="width:14px;height:14px;color:var(--text-subtle);margin-left:auto;" aria-hidden="true"></i>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div style="margin-top:1.5rem;text-align:right;">
+            <button onclick="document.getElementById('profileGapsModal').style.display='none'"
+                    class="btn btn-outline btn-sm">Fermer</button>
+        </div>
+    </div>
+</div>
+
+{# Close modal on backdrop click #}
+<script>
+document.getElementById('profileGapsModal').addEventListener('click', function(e) {
+    if (e.target === this) this.style.display = 'none';
+});
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ internship ? 'Modifier l\'offre' : 'Nouvelle Offre de Stage' }} — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('company/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">{{ internship ? 'Modifier l\'offre de stage' : 'Publier une nouvelle offre de stage' }}</h1>
+                <p class="dash-subtitle">Renseignez les détails pour attirer les profils étudiants les plus adaptés.</p>
+            </div>
+            <div>
+                <a href="{{ path('company_internships') }}" class="btn btn-outline">
+                    Retour à mes offres
+                </a>
+            </div>
+        </div>
+
+        <form action="{{ internship ? path('company_internship_edit', {id: internship.id}) : path('company_internship_new') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+                {# Left Column: Core Description & Missions #}
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    {# Section 1: General Info #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="info" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Informations Générales
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="title">Intitulé du poste de stage <span class="req">*</span></label>
+                            <input type="text" name="title" id="title" value="{{ internship ? internship.title : '' }}" class="form-control" placeholder="ex. Stage PFE — Développeur Full-Stack Symfony & React" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="speciality">Spécialité / Domaine <span class="req">*</span></label>
+                                <select name="speciality" id="speciality" class="form-select" required>
+                                    <option value="">Sélectionnez une spécialité</option>
+                                    {% for spec in ['Développement Web', 'Data & IA', 'Cybersécurité', 'DevOps & Cloud', 'Systèmes & Réseaux', 'Design UI/UX', 'Finance & Gestion', 'Marketing Digital'] %}
+                                        <option value="{{ spec }}" {% if internship and internship.speciality == spec %}selected{% endif %}>{{ spec }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="location">Ville / Localisation <span class="req">*</span></label>
+                                <input type="text" name="location" id="location" value="{{ internship ? internship.location : company.location|default('Casablanca') }}" class="form-control" placeholder="Casablanca, Rabat, Tanger..." required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="description">Description globale du stage <span class="req">*</span></label>
+                            <textarea name="description" id="description" class="form-textarea" placeholder="Présentation du contexte, de l'équipe et des enjeux..." required style="min-height: 120px;">{{ internship ? internship.description : '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="missions">Missions et responsabilités</label>
+                            <textarea name="missions" id="missions" class="form-textarea" placeholder="• Développer de nouvelles fonctionnalités...&#10;• Participer aux revues de code...&#10;• Rédiger les tests automatisés..." style="min-height: 120px;">{{ internship ? internship.missions : '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="profileRequired">Profil recherché & Prérequis</label>
+                            <textarea name="profileRequired" id="profileRequired" class="form-textarea" placeholder="• Élève ingénieur Bac+5 ou Master 2...&#10;• Bon relationnel, autonomie et rigueur..." style="min-height: 100px;">{{ internship ? internship.profileRequired : '' }}</textarea>
+                        </div>
+                    </div>
+
+                    {# Section 2: Skills tags #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="cpu" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Compétences Requises
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="skillsInput">
+                                Compétences ciblées (séparées par des virgules)
+                            </label>
+                            {% set existingSkillNames = [] %}
+                            {% if internship %}
+                                {% for iskill in internship.skills %}
+                                    {% set existingSkillNames = existingSkillNames|merge([iskill.skill.name]) %}
+                                {% endfor %}
+                            {% endif %}
+                            <input type="text" name="skills" id="skillsInput" value="{{ existingSkillNames|join(', ') }}" class="form-control" placeholder="ex. Symfony, React, Docker, SQL, Git">
+                            <div class="form-hint">Ces compétences servent à calculer la note de matching des candidats.</div>
+                        </div>
+
+                        {# Quick suggestions buttons #}
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">Suggestions rapides :</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+                            {% for sug in ['Symfony', 'PHP', 'React', 'JavaScript', 'Python', 'Machine Learning', 'Docker', 'SQL & MySQL', 'CI/CD & Git', 'Cybersécurité', 'Figma / UI/UX'] %}
+                                <button type="button" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;" onclick="addSkillTag('{{ sug }}')">
+                                    + {{ sug }}
+                                </button>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                {# Right Column: Conditions, Logistics, Dates #}
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    {# Modalities #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="sliders" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Modalités du Stage
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="workArrangement">Mode de travail</label>
+                            <select name="workArrangement" id="workArrangement" class="form-select">
+                                <option value="sur_site" {% if internship and internship.workArrangement == 'sur_site' %}selected{% endif %}>Sur site</option>
+                                <option value="hybride" {% if not internship or internship.workArrangement == 'hybride' %}selected{% endif %}>Hybride (Présentiel + Télétravail)</option>
+                                <option value="teletravail" {% if internship and internship.workArrangement == 'teletravail' %}selected{% endif %}>100% Télétravail</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="duration">Durée</label>
+                            <select name="duration" id="duration" class="form-select">
+                                <option value="2 mois" {% if internship and internship.duration == '2 mois' %}selected{% endif %}>2 mois</option>
+                                <option value="3 mois" {% if internship and internship.duration == '3 mois' %}selected{% endif %}>3 mois</option>
+                                <option value="4 à 6 mois" {% if not internship or internship.duration in ['4 à 6 mois', '6 mois'] %}selected{% endif %}>4 à 6 mois (PFE)</option>
+                                <option value="6 mois+" {% if internship and internship.duration == '6 mois+' %}selected{% endif %}>Plus de 6 mois</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="educationLevel">Niveau d'études requis</label>
+                            <select name="educationLevel" id="educationLevel" class="form-select">
+                                <option value="Bac+2" {% if internship and internship.educationLevel == 'Bac+2' %}selected{% endif %}>Bac+2</option>
+                                <option value="Bac+3" {% if internship and internship.educationLevel == 'Bac+3' %}selected{% endif %}>Bac+3 (Licence)</option>
+                                <option value="Bac+4" {% if internship and internship.educationLevel == 'Bac+4' %}selected{% endif %}>Bac+4 (Master 1)</option>
+                                <option value="Bac+5" {% if not internship or internship.educationLevel == 'Bac+5' %}selected{% endif %}>Bac+5 (Ingénieur / Master 2)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="compensation">Indemnité de stage</label>
+                            <input type="text" name="compensation" id="compensation" value="{{ internship ? internship.compensation : 'Rémunéré (3 500 DH/mois)' }}" class="form-control" placeholder="ex. Rémunéré (3000 DH/mois)">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="positionsCount">Nombre de stagiaires recherchés</label>
+                            <input type="number" name="positionsCount" id="positionsCount" value="{{ internship ? internship.positionsCount : 1 }}" class="form-control" min="1" max="50">
+                        </div>
+                    </div>
+
+                    {# Dates & Status #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="calendar" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Calendrier & Visibilité
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="startDate">Date de démarrage souhaitée</label>
+                            <input type="date" name="startDate" id="startDate" value="{{ internship and internship.startDate ? internship.startDate|date('Y-m-d') : '' }}" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="deadline">Date limite des candidatures</label>
+                            <input type="date" name="deadline" id="deadline" value="{{ internship and internship.deadline ? internship.deadline|date('Y-m-d') : '' }}" class="form-control">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="statusSelect">Statut de diffusion</label>
+                            <select name="status" id="statusSelect" class="form-select">
+                                <option value="published" {% if not internship or internship.status == 'published' %}selected{% endif %}>Publiée (Visible sur le site)</option>
+                                <option value="draft" {% if internship and internship.status == 'draft' %}selected{% endif %}>Brouillon (Non visible)</option>
+                                <option value="closed" {% if internship and internship.status == 'closed' %}selected{% endif %}>Clôturée</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i data-lucide="check" style="width: 18px; height: 18px;"></i>
+                        {{ internship ? 'Enregistrer les modifications' : 'Publier l\'offre de stage' }}
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<script>
+    function addSkillTag(tag) {
+        var input = document.getElementById('skillsInput');
+        var val = input.value.trim();
+        if (val.length === 0) {
+            input.value = tag;
+        } else {
+            var items = val.split(',').map(s => s.trim());
+            if (!items.includes(tag)) {
+                input.value = val + ', ' + tag;
+            }
+        }
+    }
+</script>
+{% endblock %}

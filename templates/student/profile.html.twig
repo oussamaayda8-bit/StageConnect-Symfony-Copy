@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Profil Étudiant — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('student/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Mon Profil</h1>
+                <p class="dash-subtitle">Ces informations sont partagées avec les recruteurs lors de vos candidatures.</p>
+            </div>
+            <div>
+                <a href="{{ path('student_cv_builder') }}" class="btn btn-outline">
+                    <i data-lucide="file-text" style="width: 16px; height: 16px;"></i>
+                    Visualiser mon CV
+                </a>
+            </div>
+        </div>
+
+        <form action="{{ path('student_profile') }}" method="POST" enctype="multipart/form-data">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+                {# Left Column #}
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    {# Identity & Contact #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="user" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Informations Générales
+                        </h2>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="firstName">Prénom <span class="req">*</span></label>
+                                <input type="text" name="firstName" id="firstName" value="{{ student ? student.firstName : '' }}" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="lastName">Nom <span class="req">*</span></label>
+                                <input type="text" name="lastName" id="lastName" value="{{ student ? student.lastName : '' }}" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Numéro de téléphone</label>
+                                <input type="text" name="phone" id="phone" value="{{ student ? student.phone : '' }}" class="form-control" placeholder="+212 6 XX XX XX XX">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="location">Ville de résidence</label>
+                                <input type="text" name="location" id="location" value="{{ student ? student.location : '' }}" class="form-control" placeholder="Casablanca, Rabat, etc.">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="bio">Bio & Présentation succincte</label>
+                            <textarea name="bio" id="bio" class="form-textarea" placeholder="Décrivez vos passions techniques, projets et ambitions professionnelles...">{{ student ? student.bio : '' }}</textarea>
+                        </div>
+                    </div>
+
+                    {# Academic & Formation #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="graduation-cap" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Formation & Études
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="university">École / Université / Institut</label>
+                            <input type="text" name="university" id="university" value="{{ student ? student.university : '' }}" class="form-control" placeholder="EMSI, ENSIAS, INPT, 1337, etc.">
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="speciality">Filière / Spécialité</label>
+                                <select name="speciality" id="speciality" class="form-select">
+                                    <option value="">Sélectionnez votre spécialité</option>
+                                    {% for spec in ['Développement Web & Mobile', 'Data Science & IA', 'Cybersécurité & Cloud', 'DevOps & Systèmes', 'Génie Logiciel', 'Systèmes & Réseaux', 'Design UI/UX', 'Finance & Gestion', 'Marketing Digital'] %}
+                                        <option value="{{ spec }}" {% if student and student.speciality == spec %}selected{% endif %}>{{ spec }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="educationLevel">Niveau d'études actuel</label>
+                                <select name="educationLevel" id="educationLevel" class="form-select">
+                                    <option value="">Sélectionnez votre niveau</option>
+                                    <option value="Bac+2" {% if student and student.educationLevel == 'Bac+2' %}selected{% endif %}>Bac+2 (DUT / BTS)</option>
+                                    <option value="Bac+3" {% if student and student.educationLevel == 'Bac+3' %}selected{% endif %}>Bac+3 (Licence)</option>
+                                    <option value="Bac+4" {% if student and student.educationLevel == 'Bac+4' %}selected{% endif %}>Bac+4 (Master 1)</option>
+                                    <option value="Bac+5" {% if student and student.educationLevel == 'Bac+5' %}selected{% endif %}>Bac+5 (Ingénieur / Master 2)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {# Links & Portfolio #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="link-2" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Liens & Réalisations
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="githubUrl">Profil GitHub</label>
+                            <input type="url" name="githubUrl" id="githubUrl" value="{{ student ? student.githubUrl : '' }}" class="form-control" placeholder="https://github.com/mon-profil">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="linkedinUrl">Profil LinkedIn</label>
+                            <input type="url" name="linkedinUrl" id="linkedinUrl" value="{{ student ? student.linkedinUrl : '' }}" class="form-control" placeholder="https://linkedin.com/in/mon-profil">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="portfolioUrl">Site web personnel ou Portfolio</label>
+                            <input type="url" name="portfolioUrl" id="portfolioUrl" value="{{ student ? student.portfolioUrl : '' }}" class="form-control" placeholder="https://mon-portfolio.com">
+                        </div>
+                    </div>
+                </div>
+
+                {# Right Column: CV File & Preferences #}
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    {# CV Upload #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="file-check" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Curriculum Vitae (CV)
+                        </h2>
+
+                        {% if student and student.cvPath %}
+                            <div style="background: var(--color-emerald-50); border: 1px solid var(--color-emerald-100); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--color-emerald-700); font-weight: 700; font-size: 0.85rem; margin-bottom: 0.35rem;">
+                                    <i data-lucide="check" style="width: 16px; height: 16px;"></i>
+                                    CV Actif enregistré
+                                </div>
+                                <a href="{{ asset(student.cvPath) }}" target="_blank" class="btn btn-outline btn-sm btn-block" style="background: #ffffff;">
+                                    <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                                    Télécharger le CV
+                                </a>
+                            </div>
+                        {% endif %}
+
+                        <div class="form-group">
+                            <label class="form-label" for="cvFile">Remplacer / Ajouter un CV (PDF)</label>
+                            <input type="file" name="cvFile" id="cvFile" class="form-control" accept=".pdf,.doc,.docx">
+                            <div class="form-hint">Format PDF recommandé. Taille max : 5 Mo.</div>
+                        </div>
+                    </div>
+
+                    {# Internship Preferences #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="compass" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Préférences de stage
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="preferredLocation">Ville souhaitée</label>
+                            <input type="text" name="preferredLocation" id="preferredLocation" value="{{ student ? student.preferredLocation : '' }}" class="form-control" placeholder="Casablanca, Rabat, etc.">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="preferredType">Modalité préférée</label>
+                            <select name="preferredType" id="preferredType" class="form-select">
+                                <option value="indifferent" {% if student and student.preferredType == 'indifferent' %}selected{% endif %}>Indifférent</option>
+                                <option value="sur_site" {% if student and student.preferredType == 'sur_site' %}selected{% endif %}>Sur site</option>
+                                <option value="hybride" {% if student and student.preferredType == 'hybride' %}selected{% endif %}>Hybride</option>
+                                <option value="teletravail" {% if student and student.preferredType == 'teletravail' %}selected{% endif %}>Télétravail</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="preferredDuration">Durée recherchée</label>
+                            <input type="text" name="preferredDuration" id="preferredDuration" value="{{ student ? student.preferredDuration : '' }}" class="form-control" placeholder="ex. 4 à 6 mois (PFE)">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-check">
+                                <input type="checkbox" name="isAvailable" value="1" {% if not student or student.isAvailable %}checked{% endif %}>
+                                <span style="font-weight: 600;">Actuellement disponible pour un stage</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i data-lucide="save" style="width: 18px; height: 18px;"></i>
+                        Enregistrer les modifications
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+{% endblock %}

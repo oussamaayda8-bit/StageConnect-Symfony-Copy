@@ -1,20 +1,16 @@
-
-###> symfony/framework-bundle ###
+﻿/vendor/
+/var/
+/.env
 /.env.local
-/.env.local.php
 /.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
+/node_modules/
+/public/build/
+.env
+.env.*
+!.env.example
+
+/public/uploads/
 /var/
 /vendor/
-###< symfony/framework-bundle ###
-
-###> phpunit/phpunit ###
-/phpunit.xml
+/node_modules/
 /.phpunit.cache/
-###< phpunit/phpunit ###
-
-###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
-###< symfony/asset-mapper ###

@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Centre de Notifications — StageConnect{% endblock %}
+
+{% block body %}
+<div class="container-narrow" style="padding-top: 3rem; padding-bottom: 5rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="font-size: 2rem; font-weight: 850; color: var(--color-navy-950); letter-spacing: -0.02em;">
+                Notifications
+            </h1>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">
+                Suivez en direct l'activité de vos candidatures et de vos offres.
+            </p>
+        </div>
+
+        {% if notifications|length > 0 %}
+            <form action="{{ path('app_notifications_read_all') }}" method="POST">
+                <button type="submit" class="btn btn-outline btn-sm">
+                    <i data-lucide="check-check" style="width: 15px; height: 15px;"></i>
+                    Tout marquer comme lu
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    {% if notifications|length > 0 %}
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            {% for n in notifications %}
+                <div class="card" style="padding: 1.25rem 1.5rem; {% if not n.isRead %}border-left: 4px solid var(--color-brand-600); background: #ffffff;{% else %}background: var(--bg-main); opacity: 0.85;{% endif %}">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+                        <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                            <div style="width: 38px; height: 38px; border-radius: 999px; background: {% if n.type == 'interview_scheduled' %}var(--color-purple-50); color: var(--color-purple-700);{% elseif n.type == 'application_status' %}var(--color-brand-50); color: var(--color-brand-600);{% else %}var(--color-emerald-50); color: var(--color-emerald-700);{% endif %} display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                {% if n.type == 'interview_scheduled' %}
+                                    <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
+                                {% elseif n.type == 'application_status' %}
+                                    <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+                                {% else %}
+                                    <i data-lucide="check-circle" style="width: 18px; height: 18px;"></i>
+                                {% endif %}
+                            </div>
+
+                            <div>
+                                <div style="font-weight: 700; color: var(--color-navy-950); font-size: 1rem; margin-bottom: 0.2rem;">
+                                    {{ n.title }}
+                                </div>
+                                <p style="color: var(--color-navy-700); font-size: 0.9rem; line-height: 1.5; margin-bottom: 0.5rem;">
+                                    {{ n.message }}
+                                </p>
+                                <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.775rem; color: var(--text-muted);">
+                                    <span>{{ n.createdAt|date('d/m/Y à H:i') }}</span>
+                                    {% if n.link %}
+                                        <a href="{{ n.link }}" style="color: var(--color-brand-600); font-weight: 600;">Voir les détails &rarr;</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if not n.isRead %}
+                            <form action="{{ path('app_notification_read', {id: n.id}) }}" method="POST" style="margin: 0;">
+                                <button type="submit" class="btn btn-ghost btn-sm" title="Marquer comme lu">
+                                    <i data-lucide="check" style="width: 15px; height: 15px;"></i>
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="padding: 4rem; text-align: center;">
+            <i data-lucide="bell-off" style="width: 48px; height: 48px; color: var(--text-subtle); margin: 0 auto 1rem;"></i>
+            <h2 style="font-size: 1.25rem; font-weight: 700;">Aucune notification</h2>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Vous recevrez des alertes dès qu'une action interviendra sur votre dossier.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

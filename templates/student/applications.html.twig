@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Candidatures — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('student/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Suivi de mes candidatures</h1>
+                <p class="dash-subtitle">Consultez en direct l'avancement de vos dossiers et vos convocations aux entretiens.</p>
+            </div>
+            <div>
+                <a href="{{ path('internship_index') }}" class="btn btn-primary">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                    Nouvelle recherche
+                </a>
+            </div>
+        </div>
+
+        {% if applications|length > 0 %}
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                {% for app in applications %}
+                    <div class="card" style="padding: 1.75rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted);">
+                                        {{ app.internship.company ? app.internship.company.companyName : 'Entreprise' }}
+                                    </span>
+                                    <span style="font-size: 0.8rem; color: var(--text-subtle);">• Postulé le {{ app.appliedAt|date('d/m/Y') }}</span>
+                                </div>
+                                <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--color-navy-950); margin-bottom: 0.5rem;">
+                                    <a href="{{ path('internship_show', {id: app.internship.id}) }}">
+                                        {{ app.internship.title }}
+                                    </a>
+                                </h2>
+                                <div style="display: flex; gap: 1rem; font-size: 0.825rem; color: var(--text-muted); flex-wrap: wrap;">
+                                    <span><i data-lucide="map-pin" style="width: 13px; height: 13px; display: inline-block; vertical-align: middle;"></i> {{ app.internship.location }}</span>
+                                    <span><i data-lucide="clock" style="width: 13px; height: 13px; display: inline-block; vertical-align: middle;"></i> {{ app.internship.duration }}</span>
+                                    <span><i data-lucide="tag" style="width: 13px; height: 13px; display: inline-block; vertical-align: middle;"></i> {{ app.internship.speciality }}</span>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <span class="badge {{ app.statusBadgeClass }}" style="font-size: 0.85rem; padding: 0.4rem 0.9rem;">
+                                    {{ app.statusLabel }}
+                                </span>
+
+                                {% if app.status not in ['acceptee', 'refusee', 'retiree'] %}
+                                    <form action="{{ path('student_application_withdraw', {id: app.id}) }}" method="POST" onsubmit="return confirm('Êtes-vous certain(e) de vouloir retirer votre candidature ?');" style="margin: 0;">
+                                        <button type="submit" class="btn btn-outline btn-sm" style="color: var(--color-rose-700); border-color: var(--color-rose-100);" title="Retirer ma candidature">
+                                            Retirer
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        {# Interview Alert #}
+                        {% if app.status == 'entretien' and app.interviewDate %}
+                            <div style="margin-top: 1.25rem; padding: 1rem; background: var(--color-purple-50); border: 1px solid var(--color-purple-100); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
+                                <div style="display: flex; align-items: center; gap: 0.65rem; color: var(--color-purple-700); font-weight: 600; font-size: 0.9rem;">
+                                    <i data-lucide="calendar" style="width: 20px; height: 20px;"></i>
+                                    <span>Entretien fixé pour le : {{ app.interviewDate|date('d/m/Y à H:i') }}</span>
+                                </div>
+                                {% if app.interviewLocation %}
+                                    <a href="{{ app.interviewLocation }}" target="_blank" class="btn btn-primary btn-sm" style="background: var(--color-purple-700);">
+                                        <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
+                                        Rejoindre la réunion / Lien
+                                    </a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {# Cover letter toggle #}
+                        {% if app.coverLetter %}
+                            <details style="margin-top: 1rem; font-size: 0.85rem;">
+                                <summary style="cursor: pointer; color: var(--color-brand-600); font-weight: 600;">Voir ma lettre d'accompagnement</summary>
+                                <div style="margin-top: 0.5rem; padding: 0.85rem; background: var(--bg-subtle); border-radius: var(--radius-sm); color: var(--color-navy-800); white-space: pre-line;">
+                                    {{ app.coverLetter }}
+                                </div>
+                            </details>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="card" style="padding: 4rem; text-align: center;">
+                <i data-lucide="inbox" style="width: 50px; height: 50px; color: var(--text-subtle); margin: 0 auto 1rem;"></i>
+                <h3 style="font-size: 1.25rem; font-weight: 700;">Aucune candidature pour le moment</h3>
+                <p style="color: var(--text-muted); margin: 0.5rem auto 1.5rem; max-width: 400px;">
+                    Explorez les offres de stages ouvertes et postulez directement pour lancer vos opportunités.
+                </p>
+                <a href="{{ path('internship_index') }}" class="btn btn-primary">
+                    Consulter les offres
+                </a>
+            </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

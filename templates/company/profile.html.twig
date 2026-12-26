@@ -1,0 +1,139 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil Entreprise — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('company/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Profil de l'entreprise</h1>
+                <p class="dash-subtitle">Soignez votre image de marque employeur pour séduire les meilleurs stagiaires.</p>
+            </div>
+            <div>
+                {% if company.isVerified %}
+                    <span class="badge badge-success" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                        <i data-lucide="badge-check" style="width: 18px; height: 18px;"></i>
+                        Entreprise Vérifiée
+                    </span>
+                {% else %}
+                    <span class="badge badge-warning" style="font-size: 0.9rem; padding: 0.5rem 1rem;">
+                        <i data-lucide="clock" style="width: 18px; height: 18px;"></i>
+                        Vérification en cours
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <form action="{{ path('company_profile') }}" method="POST" enctype="multipart/form-data">
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; align-items: start;">
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    {# Company Info Card #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="building-2" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Identité de l'organisation
+                        </h2>
+
+                        <div class="form-group">
+                            <label class="form-label" for="companyName">Raison sociale / Nom commercial <span class="req">*</span></label>
+                            <input type="text" name="companyName" id="companyName" value="{{ company.companyName }}" class="form-control" required>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="sector">Secteur d'activité</label>
+                                <select name="sector" id="sector" class="form-select">
+                                    <option value="">Sélectionnez un secteur</option>
+                                    {% for sec in ['Technologies & Informatique', 'Services Numériques (ESN)', 'Banque, Finance & Assurance', 'Industrie & Énergie', 'Télécommunications', 'Conseil, Audit & R&D', 'E-commerce & Distribution', 'Startups & Innovation'] %}
+                                        <option value="{{ sec }}" {% if company.sector == sec %}selected{% endif %}>{{ sec }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="location">Siège social / Ville <span class="req">*</span></label>
+                                <input type="text" name="location" id="location" value="{{ company.location }}" class="form-control" placeholder="Casablanca, Rabat, etc." required>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="companySize">Taille de l'effectif</label>
+                                <select name="companySize" id="companySize" class="form-select">
+                                    <option value="">Non renseigné</option>
+                                    <option value="1-10" {% if company.companySize == '1-10' %}selected{% endif %}>1 à 10 employés</option>
+                                    <option value="11-50" {% if company.companySize == '11-50' %}selected{% endif %}>11 à 50 employés</option>
+                                    <option value="51-200" {% if company.companySize == '51-200' %}selected{% endif %}>51 à 200 employés</option>
+                                    <option value="201-500" {% if company.companySize == '201-500' %}selected{% endif %}>201 à 500 employés</option>
+                                    <option value="500+" {% if company.companySize == '500+' %}selected{% endif %}>Plus de 500 employés</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="websiteUrl">Site web officiel</label>
+                                <input type="url" name="websiteUrl" id="websiteUrl" value="{{ company.websiteUrl }}" class="form-control" placeholder="https://www.exemple.ma">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="description">Présentation de l'entreprise</label>
+                            <textarea name="description" id="description" class="form-textarea" placeholder="Décrivez l'activité, la culture d'entreprise et les perspectives offertes aux stagiaires..." style="min-height: 120px;">{{ company.description }}</textarea>
+                        </div>
+                    </div>
+
+                    {# Contact Info Card #}
+                    <div class="card" style="padding: 2rem;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <i data-lucide="mail" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                            Coordonnées de recrutement
+                        </h2>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+                            <div class="form-group">
+                                <label class="form-label" for="contactEmail">Email de contact RH</label>
+                                <input type="email" name="contactEmail" id="contactEmail" value="{{ company.contactEmail }}" class="form-control" placeholder="rh@entreprise.ma">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="contactPhone">Téléphone de contact</label>
+                                <input type="text" name="contactPhone" id="contactPhone" value="{{ company.contactPhone }}" class="form-control" placeholder="+212 5 XX XX XX XX">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {# Right Column: Logo #}
+                <div style="display: flex; flex-direction: column; gap: 2rem;">
+                    <div class="card" style="padding: 2rem; text-align: center;">
+                        <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.25rem;">
+                            Logo de l'entreprise
+                        </h2>
+
+                        <div class="company-avatar" style="width: 90px; height: 90px; margin: 0 auto 1.25rem; font-size: 2rem;">
+                            {% if company.logoPath %}
+                                <img src="{{ asset(company.logoPath) }}" alt="{{ company.companyName }}">
+                            {% else %}
+                                <span>{{ company.companyName|slice(0, 2)|upper }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group" style="text-align: left;">
+                            <label class="form-label" for="logoFile">Téléverser un logo (PNG, JPG, SVG)</label>
+                            <input type="file" name="logoFile" id="logoFile" class="form-control" accept=".png,.jpg,.jpeg,.svg,.webp">
+                            <div class="form-hint">Format carré recommandé. Max 3 Mo.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">
+                        <i data-lucide="save" style="width: 18px; height: 18px;"></i>
+                        Enregistrer le profil
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+{% endblock %}

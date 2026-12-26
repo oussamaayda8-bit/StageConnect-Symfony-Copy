@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace Entreprise — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('company/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Tableau de bord Recruteur</h1>
+                <p class="dash-subtitle">Bienvenue sur l'espace de gestion de vos offres de stage et de vos candidats.</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{{ path('company_internship_new') }}" class="btn btn-primary">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                    Publier une nouvelle offre
+                </a>
+            </div>
+        </div>
+
+        {# Verification Alert if pending #}
+        {% if not company.isVerified %}
+            <div class="alert alert-warning" style="margin-bottom: 2rem;">
+                <i data-lucide="shield-alert" style="width: 20px; height: 20px; flex-shrink: 0;"></i>
+                <div>
+                    <strong>Compte en cours de vérification :</strong> Notre équipe administrative vérifie actuellement l'authenticité de votre profil entreprise. Vos offres restent visibles, et vous bénéficierez du badge vérifié dès validation.
+                </div>
+            </div>
+        {% endif %}
+
+        {# Stats Cards #}
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon blue">
+                    <i data-lucide="briefcase" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ totalOffers }}</div>
+                    <div class="stat-label">Total des offres</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon emerald">
+                    <i data-lucide="check-circle" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ activeOffers }}</div>
+                    <div class="stat-label">Offres actives</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon amber">
+                    <i data-lucide="users" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ totalApplications }}</div>
+                    <div class="stat-label">Candidatures reçues</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">
+                    <i data-lucide="calendar" style="width: 24px; height: 24px;"></i>
+                </div>
+                <div>
+                    <div class="stat-value">{{ interviewCount }}</div>
+                    <div class="stat-label">Entretiens programmés</div>
+                </div>
+            </div>
+        </div>
+
+        {# Recent Applications Feed #}
+        <div style="margin-bottom: 2.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                <div>
+                    <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-main);">
+                        Dernières candidatures reçues
+                    </h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">
+                        Examinez les profils des étudiants et mettez à jour leur statut
+                    </p>
+                </div>
+                <a href="{{ path('company_applications') }}" class="btn btn-outline btn-sm">
+                    Gérer tous les candidats ({{ totalApplications }})
+                </a>
+            </div>
+
+            <div class="card" style="padding: 1.5rem;">
+                {% if recentApplications|length > 0 %}
+                    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                        {% for app in recentApplications %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border-light); flex-wrap: wrap; gap: 0.75rem;">
+                                <div style="display: flex; gap: 1rem; align-items: center;">
+                                    <div class="dash-avatar" style="width: 44px; height: 44px; font-size: 0.95rem;">
+                                        {{ app.student ? app.student.firstName|slice(0, 1)|upper ~ app.student.lastName|slice(0, 1)|upper : 'ET' }}
+                                    </div>
+                                    <div>
+                                        <div style="font-weight: 700; font-size: 0.95rem; color: var(--text-main);">
+                                            {{ app.student ? app.student.fullName : 'Candidat' }}
+                                        </div>
+                                        <div style="font-size: 0.825rem; color: var(--text-muted);">
+                                            {{ app.student ? app.student.university : '' }} • {{ app.student ? app.student.speciality : '' }}
+                                        </div>
+                                        <div style="font-size: 0.775rem; color: var(--color-brand-600); margin-top: 0.15rem;">
+                                            Offre : {{ app.internship.title }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; align-items: center; gap: 1rem;">
+                                    <span class="badge {{ app.statusBadgeClass }}">{{ app.statusLabel }}</span>
+                                    {% if app.resumePath %}
+                                        <a href="{{ asset(app.resumePath) }}" target="_blank" class="btn btn-outline btn-sm" title="Télécharger le CV">
+                                            <i data-lucide="file-text" style="width: 14px; height: 14px;"></i>
+                                            CV
+                                        </a>
+                                    {% endif %}
+                                    <a href="{{ path('company_applications', {offer: app.internship.id}) }}" class="btn btn-primary btn-sm">
+                                        Traiter
+                                    </a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        <i data-lucide="users" style="width: 40px; height: 40px; margin: 0 auto 0.75rem; color: var(--text-subtle);"></i>
+                        <p>Aucune candidature reçue pour l'instant.</p>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem;">Les étudiants postuleront dès que vos offres seront en ligne.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

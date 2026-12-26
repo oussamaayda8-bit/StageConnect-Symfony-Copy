@@ -1,0 +1,152 @@
+{#
+  _internship_card.html.twig
+  Variables: internship (Internship entity), match_info (array|null)
+  Card uses flex-column so footer is always pinned at the bottom.
+#}
+<div class="internship-card">
+
+    {# ── Top section (grows to push footer down) ── #}
+    <div class="internship-card-body">
+
+        {# Header: avatar + title + match badge #}
+        <div class="internship-card-header">
+            <div style="display:flex;gap:0.85rem;align-items:flex-start;min-width:0;">
+                <div class="company-avatar" aria-hidden="true">
+                    {% if internship.company and internship.company.logoPath %}
+                        <img src="{{ asset(internship.company.logoPath) }}"
+                             alt="{{ internship.company.companyName }}">
+                    {% else %}
+                        <span>{{ internship.company ? internship.company.companyName|slice(0,2)|upper : 'ST' }}</span>
+                    {% endif %}
+                </div>
+
+                <div style="min-width:0;flex:1;">
+                    {# Title — clamped to 2 lines #}
+                    <h3 class="internship-title">
+                        <a href="{{ path('internship_show', {id: internship.id}) }}">{{ internship.title }}</a>
+                    </h3>
+                    <div class="company-name">
+                        <i data-lucide="building-2" style="width:14px;height:14px;" aria-hidden="true"></i>
+                        <span>{{ internship.company ? internship.company.companyName : 'Entreprise' }}</span>
+                        {% if internship.company and internship.company.isVerified %}
+                            <span title="Entreprise vérifiée"
+                                  style="color:var(--color-brand-600);display:inline-flex;"
+                                  aria-label="Entreprise vérifiée">
+                                <i data-lucide="badge-check" style="width:15px;height:15px;" aria-hidden="true"></i>
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# Match badge with score-colour and explanatory tooltip #}
+            {% if match_info is defined and match_info %}
+                {% set matchColor = match_info.score >= 70 ? 'emerald' : (match_info.score >= 40 ? 'amber' : 'slate') %}
+                <div class="match-badge match-badge--{{ matchColor }}"
+                     data-tooltip="{{ match_info.summary|default('Score calculé sur compétences, spécialité, lieu et niveau d\'études.') }}"
+                     aria-label="Score de correspondance : {{ match_info.score }}%">
+                    <i data-lucide="sparkles" style="width:13px;height:13px;" aria-hidden="true"></i>
+                    <span>{{ match_info.score }}%</span>
+                </div>
+            {% endif %}
+        </div>
+
+        {# Meta details row #}
+        <div class="internship-details">
+            <div class="internship-detail-item">
+                <i data-lucide="map-pin" style="width:14px;height:14px;" aria-hidden="true"></i>
+                <span>{{ internship.location }}</span>
+            </div>
+            <div class="internship-detail-item">
+                <i data-lucide="clock" style="width:14px;height:14px;" aria-hidden="true"></i>
+                <span>{{ internship.duration }}</span>
+            </div>
+            <div class="internship-detail-item">
+                <i data-lucide="graduation-cap" style="width:14px;height:14px;" aria-hidden="true"></i>
+                <span>{{ internship.educationLevel }}</span>
+            </div>
+            {% if internship.workArrangement == 'teletravail' %}
+                <span class="badge badge-purple">Télétravail</span>
+            {% elseif internship.workArrangement == 'hybride' %}
+                <span class="badge badge-primary">Hybride</span>
+            {% else %}
+                <span class="badge badge-neutral">Sur site</span>
+            {% endif %}
+        </div>
+
+        {# Skill tags: show first 3, "+N more" with tooltip for the rest #}
+        {% if internship.skills|length > 0 %}
+            <div class="internship-skills">
+                {% set visibleSkills = internship.skills|slice(0, 3) %}
+                {% set hiddenSkills  = internship.skills|slice(3) %}
+
+                {% for iskill in visibleSkills %}
+                    {# Highlight matched skills in green when match data present #}
+                    {% set isMatched = match_info is defined and match_info and iskill.skill and iskill.skill.name in match_info.matched_skills %}
+                    <span class="badge {{ isMatched ? 'badge-skill-match' : 'badge-neutral' }}"
+                          {% if isMatched %}title="Vous avez cette compétence ✓"{% endif %}>
+                        {{ iskill.skill ? iskill.skill.name : '' }}
+                    </span>
+                {% endfor %}
+
+                {% if hiddenSkills|length > 0 %}
+                    {% set hiddenNames = [] %}
+                    {% for hs in hiddenSkills %}
+                        {% set hiddenNames = hiddenNames|merge([hs.skill ? hs.skill.name : '']) %}
+                    {% endfor %}
+                    <span class="badge badge-neutral badge-more"
+                          data-tooltip="{{ hiddenNames|join(', ') }}"
+                          tabindex="0"
+                          aria-label="{{ hiddenSkills|length }} compétences supplémentaires : {{ hiddenNames|join(', ') }}">
+                        +{{ hiddenSkills|length }}
+                    </span>
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>{# /internship-card-body #}
+
+    {# ── Footer: deadline + actions (always pinned at bottom) ── #}
+    <div class="internship-card-footer">
+        <div class="internship-date">
+            {% if internship.deadline %}
+                {% set daysLeft = (internship.deadline|date('U') - 'now'|date('U')) / 86400 %}
+                <span style="color:{{ daysLeft < 7 ? 'var(--color-rose-500)' : 'var(--color-amber-700)' }};font-weight:500;">
+                    <i data-lucide="calendar" style="width:12px;height:12px;display:inline-block;vertical-align:middle;" aria-hidden="true"></i>
+                    Jusqu'au {{ internship.deadline|date('d/m/Y') }}
+                    {% if daysLeft < 7 and daysLeft >= 0 %}
+                        <span style="font-size:0.75rem;opacity:0.85;">({{ daysLeft|round(0,'ceil') }}j)</span>
+                    {% endif %}
+                </span>
+            {% else %}
+                <span style="color:var(--text-subtle);">Publié le {{ internship.createdAt|date('d/m/Y') }}</span>
+            {% endif %}
+        </div>
+
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+            {% if app.user and is_granted('ROLE_STUDENT') and app.user.studentProfile %}
+                <form action="{{ path('internship_save_toggle', {id: internship.id}) }}"
+                      method="POST" style="margin:0;">
+                    <input type="hidden" name="_token"
+                           value="{{ csrf_token('save_internship_' ~ internship.id) }}">
+                    <button type="submit" class="btn btn-ghost btn-sm"
+                            style="padding:0.4rem;"
+                            title="{{ app.user.studentProfile.isInternshipSaved(internship) ? 'Retirer des favoris' : 'Enregistrer cette offre' }}"
+                            aria-label="{{ app.user.studentProfile.isInternshipSaved(internship) ? 'Retirer des favoris' : 'Enregistrer' }}">
+                        {% if app.user.studentProfile.isInternshipSaved(internship) %}
+                            <i data-lucide="bookmark-check" style="width:16px;height:16px;color:var(--color-brand-600);" aria-hidden="true"></i>
+                        {% else %}
+                            <i data-lucide="bookmark" style="width:16px;height:16px;color:var(--text-muted);" aria-hidden="true"></i>
+                        {% endif %}
+                    </button>
+                </form>
+            {% endif %}
+
+            <a href="{{ path('internship_show', {id: internship.id}) }}"
+               class="btn btn-outline btn-sm">
+                Voir l'offre
+            </a>
+        </div>
+    </div>
+
+</div>

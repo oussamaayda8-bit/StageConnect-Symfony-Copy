@@ -1,0 +1,127 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Générateur de CV — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('student/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Générateur de CV Professionnel</h1>
+                <p class="dash-subtitle">Aperçu en temps réel basé sur les données de votre profil StageConnect.</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem;">
+                <a href="{{ path('student_profile') }}" class="btn btn-outline">
+                    <i data-lucide="edit" style="width: 16px; height: 16px;"></i>
+                    Modifier mes données
+                </a>
+                <button type="button" class="btn btn-primary" onclick="window.print()">
+                    <i data-lucide="printer" style="width: 16px; height: 16px;"></i>
+                    Imprimer / Exporter en PDF
+                </button>
+            </div>
+        </div>
+
+        {# CV Live Preview Sheet #}
+        <div class="cv-preview-paper">
+            {# CV Header #}
+            <div class="cv-header">
+                <div>
+                    <h1 class="cv-name">{{ student ? student.fullName : 'Votre Nom' }}</h1>
+                    <div class="cv-title">{{ student ? student.speciality|default('Étudiant en Informatique') : 'Étudiant en Informatique' }}</div>
+                    {% if student and student.educationLevel %}
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.2rem;">
+                            Niveau actuel : {{ student.educationLevel }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="cv-contact">
+                    <div>{{ app.user.email }}</div>
+                    {% if student and student.phone %}
+                        <div>{{ student.phone }}</div>
+                    {% endif %}
+                    {% if student and student.location %}
+                        <div>{{ student.location }}, Maroc</div>
+                    {% endif %}
+                    {% if student and student.linkedinUrl %}
+                        <div><a href="{{ student.linkedinUrl }}" target="_blank" style="color: var(--color-brand-600);">LinkedIn</a></div>
+                    {% endif %}
+                    {% if student and student.githubUrl %}
+                        <div><a href="{{ student.githubUrl }}" target="_blank" style="color: var(--color-brand-600);">GitHub</a></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Summary / Bio #}
+            {% if student and student.bio %}
+                <div>
+                    <h2 class="cv-section-title">Profil & Objectifs</h2>
+                    <p style="color: #334155; line-height: 1.6;">
+                        {{ student.bio }}
+                    </p>
+                </div>
+            {% endif %}
+
+            {# Education #}
+            <div>
+                <h2 class="cv-section-title">Formation & Cursus</h2>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.25rem;">
+                    <div style="font-weight: 700; color: var(--color-navy-950); font-size: 1rem;">
+                        {{ student ? student.university|default('Établissement d\'enseignement supérieur') : 'Université' }}
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">
+                        {{ student ? student.educationLevel : 'En cours' }}
+                    </div>
+                </div>
+                <div style="color: var(--color-brand-600); font-size: 0.9rem; font-weight: 600;">
+                    Filière : {{ student ? student.speciality|default('Sciences & Technologies') : 'Informatique' }}
+                </div>
+            </div>
+
+            {# Skills Categorized #}
+            <div>
+                <h2 class="cv-section-title">Compétences Techniques & Savoir-Être</h2>
+                {% if student and student.skills|length > 0 %}
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.85rem;">
+                        {% for stSkill in student.skills %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.6rem; background: var(--bg-main); border-radius: 4px;">
+                                <span style="font-weight: 600; color: #1e293b;">{{ stSkill.skill.name }}</span>
+                                <span style="font-size: 0.775rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">{{ stSkill.level }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p style="color: var(--text-muted); font-size: 0.875rem;">
+                        Aucune compétence renseignée. <a href="{{ path('student_skills') }}" style="color: var(--color-brand-600);">Ajouter des compétences</a>
+                    </p>
+                {% endif %}
+            </div>
+
+            {# Preferences & Availability #}
+            <div>
+                <h2 class="cv-section-title">Recherche de Stage</h2>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; font-size: 0.85rem; color: #475569;">
+                    <div>
+                        <strong>Mobilité :</strong> {{ student ? student.preferredLocation|default('Flexible') : 'Casablanca' }}
+                    </div>
+                    <div>
+                        <strong>Modalité :</strong> {{ student ? student.preferredType|capitalize : 'Indifférent' }}
+                    </div>
+                    <div>
+                        <strong>Durée souhaitée :</strong> {{ student ? student.preferredDuration|default('3 à 6 mois') : 'PFE' }}
+                    </div>
+                </div>
+            </div>
+
+            {# Footer signature #}
+            <div style="margin-top: 3rem; padding-top: 1rem; border-top: 1px dashed var(--border-light); font-size: 0.75rem; color: var(--text-subtle); display: flex; justify-content: space-between;">
+                <span>Document généré via StageConnect</span>
+                <span>Dernière mise à jour : {{ student and student.updatedAt ? student.updatedAt|date('d/m/Y') : "now"|date('d/m/Y') }}</span>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

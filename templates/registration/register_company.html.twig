@@ -1,0 +1,498 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription Entreprise — StageConnect{% endblock %}
+
+{% block body %}
+<style>
+    /* ============================================
+       PAGE PRO - FOND AVEC IMAGE RECRUTEURS
+       ============================================ */
+    .company-register-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        padding: 3rem 1.5rem;
+        font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+        background: linear-gradient(135deg, rgba(10, 14, 26, 0.86), rgba(6, 78, 59, 0.76)),
+                    url('{{ asset('images/company-recruiters.jpg') }}') center/cover no-repeat;
+    }
+
+    /* Overlay subtil avec halos lumineux */
+    .company-register-page::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: 
+            radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.18) 0%, transparent 50%),
+            radial-gradient(circle at 85% 85%, rgba(59, 130, 246, 0.12) 0%, transparent 50%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    /* ============================================
+       ANIMATIONS
+       ============================================ */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-25px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes pulseDot {
+        0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); }
+        50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0.1); }
+    }
+
+    @keyframes shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+
+    /* ============================================
+       CONTENEUR PRINCIPAL
+       ============================================ */
+    .company-container {
+        position: relative;
+        z-index: 2;
+        max-width: 780px;
+        width: 100%;
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Barre lumineuse décorative en haut */
+    .company-top-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #10b981, #3b82f6, transparent);
+        background-size: 200% 100%;
+        animation: shimmer 4s linear infinite;
+        z-index: 10;
+    }
+
+    /* ============================================
+       EN-TÊTE
+       ============================================ */
+    .company-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+        animation: fadeInDown 0.7s ease 0.1s both;
+    }
+
+    .company-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.45rem 1rem 0.45rem 0.6rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 1.25rem;
+        backdrop-filter: blur(10px);
+        animation: fadeInDown 0.6s ease 0.2s both;
+    }
+
+    .company-badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #10b981;
+        animation: pulseDot 2s infinite;
+    }
+
+    .company-title {
+        font-size: 2.6rem;
+        font-weight: 850;
+        color: #ffffff;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-bottom: 0.75rem;
+        background: linear-gradient(180deg, #ffffff 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: fadeInDown 0.7s ease 0.15s both;
+    }
+
+    .company-subtitle {
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 1rem;
+        max-width: 520px;
+        margin: 0 auto;
+        line-height: 1.6;
+        animation: fadeInDown 0.7s ease 0.3s both;
+    }
+
+    /* ============================================
+       CARTE FORMULAIRE - GLASSMORPHISM
+       ============================================ */
+    .company-card {
+        background: rgba(17, 24, 39, 0.7);
+        backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.9s ease 0.35s both;
+    }
+
+    /* Ligne lumineuse supérieure */
+    .company-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.6), transparent);
+    }
+
+    /* ============================================
+       ALERTES
+       ============================================ */
+    .alert {
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        margin-bottom: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.875rem;
+        animation: fadeInUp 0.5s ease;
+    }
+
+    .alert-danger {
+        background: rgba(239, 68, 68, 0.12);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+    }
+
+    .alert-success {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: #6ee7b7;
+    }
+
+    .alert-info {
+        background: rgba(59, 130, 246, 0.12);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #93c5fd;
+    }
+
+    .alert a {
+        color: inherit;
+        text-decoration: underline;
+        margin-left: 0.5rem;
+    }
+
+    /* ============================================
+       CHAMPS DU FORMULAIRE
+       ============================================ */
+    .company-form-group {
+        margin-bottom: 1.25rem;
+        opacity: 0;
+        animation: slideInLeft 0.5s ease forwards;
+    }
+
+    .company-form-group:nth-child(1) { animation-delay: 0.45s; }
+    .company-form-group:nth-child(2) { animation-delay: 0.5s; }
+    .company-form-group:nth-child(3) { animation-delay: 0.55s; }
+    .company-form-group:nth-child(4) { animation-delay: 0.6s; }
+    .company-form-group:nth-child(5) { animation-delay: 0.65s; }
+
+    .company-form-label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.01em;
+    }
+
+    .company-form-label .req {
+        color: #f87171;
+        font-weight: 700;
+    }
+
+    .company-form-control,
+    .company-form-select {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: #ffffff;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        outline: none;
+        font-family: inherit;
+    }
+
+    .company-form-control::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+    }
+
+    .company-form-control:focus,
+    .company-form-select:focus {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(16, 185, 129, 0.5);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .company-form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        padding-right: 2.5rem;
+        cursor: pointer;
+    }
+
+    .company-form-select option {
+        background: #0f172a;
+        color: #ffffff;
+        padding: 0.5rem;
+    }
+
+    /* ============================================
+       BOUTON SUBMIT
+       ============================================ */
+    .company-submit-btn {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.5);
+        position: relative;
+        overflow: hidden;
+        margin-top: 1rem;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .company-submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 18px 40px -10px rgba(16, 185, 129, 0.6);
+    }
+
+    .company-submit-btn:active {
+        transform: translateY(-1px);
+    }
+
+    /* Effet brillance */
+    .company-submit-btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        transition: left 0.6s ease;
+    }
+
+    .company-submit-btn:hover::after {
+        left: 100%;
+    }
+
+    /* ============================================
+       LIEN ÉTUDIANT
+       ============================================ */
+    .student-link {
+        text-align: center;
+        margin-top: 1.75rem;
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.5);
+        animation: fadeInUp 0.7s ease 0.9s both;
+    }
+
+    .student-link a {
+        color: #60a5fa;
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 0.35rem;
+        border-bottom: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+
+    .student-link a:hover {
+        color: #93c5fd;
+        border-color: #93c5fd;
+    }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 640px) {
+        .company-card {
+            padding: 1.75rem;
+        }
+        .company-title {
+            font-size: 1.9rem;
+        }
+        .company-form-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<div class="company-register-page">
+    <div class="company-top-bar"></div>
+
+    <div class="company-container">
+
+        <!-- En-tête -->
+        <div class="company-header">
+            <div class="company-badge">
+                <span class="company-badge-dot"></span>
+                Espace Recruteur · Gratuit
+            </div>
+            <h1 class="company-title">Créez votre compte entreprise</h1>
+            <p class="company-subtitle">
+                Publiez vos offres de stages et recrutez parmi les meilleurs talents étudiants du Maroc.
+            </p>
+        </div>
+
+        <!-- Carte formulaire -->
+        <div class="company-card" data-turbo="false">
+
+            {% for message in app.flashes('error') %}
+                <div class="alert alert-danger">
+                    <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('success') %}
+                <div class="alert alert-success">
+                    <i data-lucide="check-circle" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+
+            {% if app.user %}
+                <div class="alert alert-info">
+                    <i data-lucide="info" style="width: 18px; height: 18px; flex-shrink: 0;"></i>
+                    <div>
+                        Connecté en tant que <strong>{{ app.user.displayName }}</strong>.
+                        <a href="{{ path('app_logout') }}">Se déconnecter</a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <form action="{{ path('app_register_company') }}" method="POST" data-turbo="false">
+
+                <div class="company-form-group">
+                    <label class="company-form-label" for="companyName">
+                        Nom / Raison sociale <span class="req">*</span>
+                    </label>
+                    <input type="text" name="companyName" id="companyName"
+                           value="{{ formData.companyName|default('') }}"
+                           class="company-form-control" required
+                           placeholder="ex. Capgemini Maroc, OCP Digital...">
+                </div>
+
+                <div class="company-form-group">
+                    <label class="company-form-label" for="email">
+                        Email professionnel <span class="req">*</span>
+                    </label>
+                    <input type="email" name="email" id="email"
+                           value="{{ formData.email|default('') }}"
+                           class="company-form-control" required
+                           placeholder="rh@entreprise.ma" autocomplete="email">
+                </div>
+
+                <div class="company-form-group">
+                    <label class="company-form-label" for="password">
+                        Mot de passe <span class="req">*</span>
+                    </label>
+                    <input type="password" name="password" id="password"
+                           class="company-form-control" required
+                           placeholder="6 caractères minimum" autocomplete="new-password">
+                </div>
+
+                <div class="company-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="company-form-group">
+                        <label class="company-form-label" for="sector">Secteur d'activité</label>
+                        <select name="sector" id="sector" class="company-form-select">
+                            <option value="Technologies & Informatique">Technologies & Informatique</option>
+                            <option value="Services Numériques (ESN)">Services Numériques (ESN)</option>
+                            <option value="Banque & Finance">Banque & Finance</option>
+                            <option value="Industrie">Industrie</option>
+                            <option value="Conseil & Audit">Conseil & Audit</option>
+                            <option value="Télécommunications">Télécommunications</option>
+                        </select>
+                    </div>
+
+                    <div class="company-form-group">
+                        <label class="company-form-label" for="location">
+                            Siège social / Ville <span class="req">*</span>
+                        </label>
+                        <input type="text" name="location" id="location"
+                               value="{{ formData.location|default('') }}"
+                               class="company-form-control" required
+                               placeholder="Casablanca, Rabat...">
+                    </div>
+                </div>
+
+                <div class="company-form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="company-form-group">
+                        <label class="company-form-label" for="websiteUrl">Site web</label>
+                        <input type="url" name="websiteUrl" id="websiteUrl"
+                               value="{{ formData.websiteUrl|default('') }}"
+                               class="company-form-control"
+                               placeholder="https://entreprise.ma">
+                    </div>
+
+                    <div class="company-form-group">
+                        <label class="company-form-label" for="contactPhone">Téléphone de contact</label>
+                        <input type="text" name="contactPhone" id="contactPhone"
+                               value="{{ formData.contactPhone|default('') }}"
+                               class="company-form-control"
+                               placeholder="+212 5 XX XX XX XX">
+                    </div>
+                </div>
+
+                <button type="submit" class="company-submit-btn">
+                    <i data-lucide="building-2" style="width: 18px; height: 18px;"></i>
+                    Créer mon compte recruteur
+                </button>
+            </form>
+
+            <div class="student-link">
+                Vous êtes un étudiant ?<a href="{{ path('app_register_student') }}">Inscrivez-vous ici</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

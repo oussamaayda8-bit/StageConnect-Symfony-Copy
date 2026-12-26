@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Utilisateurs — Administration{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('admin/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Gestion des Utilisateurs</h1>
+                <p class="dash-subtitle">{{ users|length }} comptes enregistrés sur la plateforme.</p>
+            </div>
+        </div>
+
+        <div class="card" style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid var(--border-light); background: var(--bg-main); color: var(--color-navy-800); font-weight: 700;">
+                        <th style="padding: 1rem 1.25rem;">Utilisateur / Nom</th>
+                        <th style="padding: 1rem 1.25rem;">Email</th>
+                        <th style="padding: 1rem 1.25rem;">Rôle</th>
+                        <th style="padding: 1rem 1.25rem;">Date d'inscription</th>
+                        <th style="padding: 1rem 1.25rem; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr style="border-bottom: 1px solid var(--border-light);">
+                            <td style="padding: 1.1rem 1.25rem; font-weight: 700; color: var(--color-navy-950);">
+                                {{ u.displayName }}
+                            </td>
+                            <td style="padding: 1.1rem 1.25rem; color: var(--text-muted);">
+                                {{ u.email }}
+                            </td>
+                            <td style="padding: 1.1rem 1.25rem;">
+                                {% if u.isAdmin %}
+                                    <span class="badge badge-primary">Administrateur</span>
+                                {% elseif u.isCompany %}
+                                    <span class="badge badge-purple">Entreprise</span>
+                                {% else %}
+                                    <span class="badge badge-neutral">Étudiant</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 1.1rem 1.25rem; font-size: 0.85rem; color: var(--text-muted);">
+                                {{ u.createdAt|date('d/m/Y') }}
+                            </td>
+                            <td style="padding: 1.1rem 1.25rem; text-align: right;">
+                                {% if u != app.user %}
+                                    <form action="{{ path('admin_user_delete', {id: u.id}) }}" method="POST" onsubmit="return confirm('Supprimer définitivement cet utilisateur et ses profils associés ?');" style="margin: 0; display: inline;">
+                                        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--color-rose-700);" title="Supprimer le compte">
+                                            <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <span style="font-size: 0.8rem; color: var(--text-muted);">Compte actuel</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

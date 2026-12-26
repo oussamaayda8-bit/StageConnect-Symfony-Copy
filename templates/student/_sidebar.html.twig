@@ -1,0 +1,121 @@
+{# Mobile Backdrop & Floating Mobile Trigger #}
+<div class="dash-sidebar-backdrop" id="dashSidebarBackdrop" aria-hidden="true"></div>
+
+<button type="button" class="dash-mobile-sidebar-btn" id="dashMobileSidebarBtn" aria-label="{{ 'dashboard.overview'|trans }}">
+    <i data-lucide="menu" style="width: 18px; height: 18px;"></i>
+    <span>{{ 'nav.my_space'|trans }}</span>
+</button>
+
+<aside class="dash-sidebar" id="dashSidebar" aria-label="Navigation Espace Étudiant">
+    <div class="dash-sidebar-inner">
+        {# Top Header with Space Badge and Collapse Toggle #}
+        <div class="dash-sidebar-header">
+            <div class="dash-sidebar-badge">
+                <span class="dash-sidebar-badge-dot"></span>
+                <span>{{ 'nav.my_space'|trans }}</span>
+            </div>
+            
+            <button type="button" class="dash-sidebar-mobile-close" id="dashSidebarCloseBtn" aria-label="{{ 'nav.logout'|trans }}">
+                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+            </button>
+
+            <button type="button" class="dash-sidebar-toggle-btn" id="dashSidebarToggleBtn" title="{{ 'dashboard.overview'|trans }}" aria-label="{{ 'dashboard.overview'|trans }}">
+                <i data-lucide="chevron-left" class="toggle-icon-collapse" style="width: 16px; height: 16px;"></i>
+                <i data-lucide="chevron-right" class="toggle-icon-expand" style="width: 16px; height: 16px;"></i>
+            </button>
+        </div>
+
+        {# User Profile Badge #}
+        <div class="dash-user-badge">
+            <div class="dash-avatar" title="{{ student ? student.fullName : 'Étudiant' }}">
+                {{ student ? student.firstName|slice(0, 1)|upper ~ student.lastName|slice(0, 1)|upper : 'ET' }}
+            </div>
+            <div class="dash-user-info">
+                <div class="dash-user-name">{{ student ? student.fullName : 'Étudiant' }}</div>
+                <div class="dash-user-role">{{ student ? student.speciality|default('Profil Étudiant') : 'Profil Étudiant' }}</div>
+            </div>
+        </div>
+
+        {# Section 1: Navigation principale #}
+        <div class="dash-nav-section-title">{{ 'nav.find_internship'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('student_dashboard') }}" class="{% if app.request.attributes.get('_route') == 'student_dashboard' %}active{% endif %}" data-tooltip="{{ 'dashboard.overview'|trans }}">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.overview'|trans }}</span>
+                </a>
+            </li>
+            <li class="dash-nav-item">
+                <a href="{{ path('internship_index') }}" class="{% if app.request.attributes.get('_route') starts with 'internship_' %}active{% endif %}" data-tooltip="{{ 'nav.find_internship'|trans }}">
+                    <i data-lucide="compass"></i>
+                    <span class="dash-nav-label">{{ 'nav.find_internship'|trans }}</span>
+                </a>
+            </li>
+        </ul>
+
+        {# Section 2: Candidatures & Suivi #}
+        <div class="dash-nav-section-title">{{ 'dashboard.applications'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('student_applications') }}" class="{% if app.request.attributes.get('_route') == 'student_applications' %}active{% endif %}" data-tooltip="{{ 'dashboard.applications'|trans }}">
+                    <i data-lucide="send"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.applications'|trans }}</span>
+                    {% if student and student.applications|length > 0 %}
+                        <span class="dash-count">{{ student.applications|length }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="dash-nav-item">
+                <a href="{{ path('student_saved') }}" class="{% if app.request.attributes.get('_route') == 'student_saved' %}active{% endif %}" data-tooltip="{{ 'dashboard.saved'|trans }}">
+                    <i data-lucide="bookmark"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.saved'|trans }}</span>
+                    {% if student and student.savedInternships|length > 0 %}
+                        <span class="dash-count">{{ student.savedInternships|length }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+
+        {# Section 3: Carrière & Outils #}
+        <div class="dash-nav-section-title">{{ 'dashboard.profile'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('student_profile') }}" class="{% if app.request.attributes.get('_route') == 'student_profile' %}active{% endif %}" data-tooltip="{{ 'dashboard.profile'|trans }}">
+                    <i data-lucide="user-check"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.profile'|trans }}</span>
+                </a>
+            </li>
+            <li class="dash-nav-item">
+                <a href="{{ path('student_skills') }}" class="{% if app.request.attributes.get('_route') == 'student_skills' %}active{% endif %}" data-tooltip="{{ 'dashboard.skills'|trans }}">
+                    <i data-lucide="cpu"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.skills'|trans }}</span>
+                    {% if student and student.skills|length > 0 %}
+                        <span class="dash-count">{{ student.skills|length }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li class="dash-nav-item">
+                <a href="{{ path('student_cv_builder') }}" class="{% if app.request.attributes.get('_route') == 'student_cv_builder' %}active{% endif %}" data-tooltip="{{ 'dashboard.cv_builder'|trans }}">
+                    <i data-lucide="file-badge"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.cv_builder'|trans }}</span>
+                </a>
+            </li>
+        </ul>
+
+        {# Section 4: Compte & Notifications #}
+        <div class="dash-nav-section-title">{{ 'nav.notifications'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('app_notifications') }}" class="{% if app.request.attributes.get('_route') == 'app_notifications' %}active{% endif %}" data-tooltip="{{ 'nav.notifications'|trans }}">
+                    <i data-lucide="bell"></i>
+                    <span class="dash-nav-label">{{ 'nav.notifications'|trans }}</span>
+                    {% if app.user and app.user.unreadNotificationsCount > 0 %}
+                        <span class="dash-badge-danger">{{ app.user.unreadNotificationsCount }}</span>
+                        
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+
+    </div>
+</aside>

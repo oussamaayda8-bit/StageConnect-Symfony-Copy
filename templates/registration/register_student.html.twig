@@ -1,0 +1,378 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription Étudiant — StageConnect{% endblock %}
+
+{% block body %}
+<style>
+    /* --- Page avec image de fond (diplômé) + overlay --- */
+    .student-register-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* Image du diplômé avec overlay bleu dégradé */
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 58, 138, 0.78)),
+                    url('{{ asset('images/student-graduate.png') }}') center/cover no-repeat;
+        padding: 3rem 1rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* --- Animations --- */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-25px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-25px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.85); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes floatIcon {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+        100% { transform: translateY(0px); }
+    }
+
+    /* --- Conteneur principal --- */
+    .student-register-container {
+        max-width: 720px;
+        width: 100%;
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* --- En-tête --- */
+    .student-register-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeInDown 0.7s ease forwards;
+    }
+
+    .student-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        color: #ffffff;
+        padding: 0.45rem 1.1rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        margin-bottom: 1rem;
+        animation: scaleIn 0.6s ease 0.2s both;
+    }
+
+    .student-register-title {
+        font-size: 2.35rem;
+        font-weight: 850;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        animation: fadeInDown 0.7s ease 0.1s both;
+    }
+
+    .student-register-subtitle {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.95rem;
+        max-width: 500px;
+        margin: 0 auto;
+        animation: fadeInDown 0.7s ease 0.25s both;
+    }
+
+    /* --- Carte du formulaire --- */
+    .student-register-card {
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(12px);
+        border-radius: 24px;
+        padding: 2.5rem;
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        animation: fadeInUp 0.9s ease 0.3s both;
+        transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* --- Champs du formulaire --- */
+    .form-group {
+        animation: slideInLeft 0.5s ease forwards;
+        opacity: 0;
+        margin-bottom: 1.25rem;
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.4s; }
+    .form-group:nth-child(2) { animation-delay: 0.45s; }
+    .form-group:nth-child(3) { animation-delay: 0.5s; }
+    .form-group:nth-child(4) { animation-delay: 0.55s; }
+    .form-group:nth-child(5) { animation-delay: 0.6s; }
+    .form-group:nth-child(6) { animation-delay: 0.65s; }
+    .form-group:nth-child(7) { animation-delay: 0.7s; }
+
+    .form-control,
+    .form-select {
+        transition: all 0.3s ease;
+        border: 1px solid var(--border-light, #e2e8f0);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+        transform: translateY(-2px);
+        outline: none;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main, #1e293b);
+        font-size: 0.875rem;
+        margin-bottom: 0.4rem;
+    }
+
+    .req {
+        color: #ef4444;
+        font-weight: 700;
+    }
+
+    /* --- Bouton --- */
+    .student-submit-btn {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #2563eb, #1e40af);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
+        position: relative;
+        overflow: hidden;
+        margin-top: 1rem;
+    }
+
+    .student-submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(37, 99, 235, 0.5);
+    }
+
+    .student-submit-btn:active {
+        transform: translateY(0);
+    }
+
+    /* Effet brillance */
+    .student-submit-btn::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.6s ease;
+        pointer-events: none;
+    }
+
+    .student-submit-btn:hover::after {
+        left: 100%;
+    }
+
+    /* --- Alertes dans la carte --- */
+    .register-alert {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        margin-bottom: 1.25rem;
+        animation: fadeInUp 0.4s ease;
+    }
+    .register-alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+    }
+    .register-alert-success {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+    }
+    .register-alert-info {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        justify-content: space-between;
+    }
+
+    /* --- Lien entreprise --- */
+    .company-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.875rem;
+        color: var(--text-muted, #64748b);
+        animation: fadeInUp 0.6s ease 0.9s both;
+    }
+
+    .company-link a {
+        color: var(--color-brand-600, #2563eb);
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .company-link a:hover {
+        color: #1e40af;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 640px) {
+        .student-register-card {
+            padding: 1.75rem;
+        }
+        .student-register-title {
+            font-size: 1.85rem;
+        }
+        .student-register-card form > div[style*="grid-template-columns"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<div class="student-register-page">
+    <div class="student-register-container" data-turbo="false">
+
+        <!-- En-tête -->
+        <div class="student-register-header">
+            <span class="student-badge">
+                🎓 Espace Candidat
+            </span>
+            <h1 class="student-register-title">
+                Créer un compte étudiant
+            </h1>
+            <p class="student-register-subtitle">
+                Renseignez votre profil pour accéder à nos offres et au Smart Matching.
+            </p>
+        </div>
+
+        <!-- Carte formulaire -->
+        <div class="student-register-card">
+
+            {# Alertes et erreurs éventuelles #}
+            {% for message in app.flashes('error') %}
+                <div class="register-alert register-alert-error">
+                    <i data-lucide="alert-circle" style="width: 20px; height: 20px; flex-shrink: 0; color: #dc2626;"></i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+
+            {% for message in app.flashes('success') %}
+                <div class="register-alert register-alert-success">
+                    <i data-lucide="check-circle" style="width: 20px; height: 20px; flex-shrink: 0; color: #059669;"></i>
+                    <div>{{ message }}</div>
+                </div>
+            {% endfor %}
+
+            {% if app.user %}
+                <div class="register-alert register-alert-info">
+                    <div>
+                        Vous êtes connecté en tant que <strong>{{ app.user.displayName }}</strong>.
+                    </div>
+                    <a href="{{ path('app_logout') }}" style="color: #2563eb; font-weight: 700; text-decoration: underline;">Se déconnecter</a>
+                </div>
+            {% endif %}
+
+            <form action="{{ path('app_register_student') }}" method="POST" id="studentRegisterForm" data-turbo="false">
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="firstName">Prénom <span class="req">*</span></label>
+                        <input type="text" name="firstName" id="firstName" value="{{ formData.firstName|default('') }}" class="form-control" required placeholder="Votre prénom">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="lastName">Nom <span class="req">*</span></label>
+                        <input type="text" name="lastName" id="lastName" value="{{ formData.lastName|default('') }}" class="form-control" required placeholder="Votre nom">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">Adresse email <span class="req">*</span></label>
+                    <input type="email" name="email" id="email" value="{{ formData.email|default('') }}" class="form-control" required placeholder="etudiant@ecole.ma" autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Mot de passe <span class="req">*</span></label>
+                    <input type="password" name="password" id="password" minlength="6" class="form-control" required placeholder="6 caractères minimum" autocomplete="new-password">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Téléphone</label>
+                        <input type="text" name="phone" id="phone" value="{{ formData.phone|default('') }}" class="form-control" placeholder="+212 6 XX XX XX XX">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="location">Ville de résidence</label>
+                        <input type="text" name="location" id="location" value="{{ formData.location|default('') }}" class="form-control" placeholder="Casablanca, Rabat...">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="university">École / Université</label>
+                    <input type="text" name="university" id="university" value="{{ formData.university|default('') }}" class="form-control" placeholder="EMSI, ENSIAS, INPT, 1337...">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="speciality">Spécialité</label>
+                        <select name="speciality" id="speciality" class="form-select">
+                            <option value="">Sélectionnez</option>
+                            {% for spec in ['Développement Web & Mobile', 'Data Science & IA', 'Cybersécurité & Cloud', 'DevOps & Systèmes', 'Génie Logiciel', 'Systèmes & Réseaux', 'Design UI/UX', 'Finance & Gestion', 'Marketing Digital'] %}
+                                <option value="{{ spec }}" {% if formData.speciality|default('') == spec %}selected{% endif %}>{{ spec }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="educationLevel">Niveau</label>
+                        <select name="educationLevel" id="educationLevel" class="form-select">
+                            <option value="Bac+5" selected>Bac+5 (PFE / Ingénieur)</option>
+                            <option value="Bac+4">Bac+4 (Master 1)</option>
+                            <option value="Bac+3">Bac+3 (Licence)</option>
+                            <option value="Bac+2">Bac+2 (DUT / BTS)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" id="studentSubmitBtn" class="student-submit-btn">
+                    🎓 Créer mon compte étudiant
+                </button>
+            </form>
+
+            <div class="company-link">
+                Vous êtes une entreprise ? <a href="{{ path('app_register_company') }}">Inscrivez-vous ici</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

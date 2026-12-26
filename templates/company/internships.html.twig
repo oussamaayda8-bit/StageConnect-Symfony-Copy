@@ -1,0 +1,126 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Offres de Stage — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('company/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Gestion des offres de stage</h1>
+                <p class="dash-subtitle">Publiez, modifiez ou clôturez vos opportunités de recrutement.</p>
+            </div>
+            <div>
+                <a href="{{ path('company_internship_new') }}" class="btn btn-primary">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                    Publier une offre
+                </a>
+            </div>
+        </div>
+
+        {% if internships|length > 0 %}
+            <div class="card" style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-light); background: var(--bg-main); color: var(--color-navy-800); font-weight: 700;">
+                            <th style="padding: 1rem 1.25rem;">Titre de l'offre</th>
+                            <th style="padding: 1rem 1.25rem;">Spécialité</th>
+                            <th style="padding: 1rem 1.25rem;">Candidatures</th>
+                            <th style="padding: 1rem 1.25rem;">Date limite</th>
+                            <th style="padding: 1rem 1.25rem;">Statut</th>
+                            <th style="padding: 1rem 1.25rem; text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for internship in internships %}
+                            <tr style="border-bottom: 1px solid var(--border-light);">
+                                <td style="padding: 1.15rem 1.25rem;">
+                                    <div style="font-weight: 700; color: var(--color-navy-950);">
+                                        <a href="{{ path('internship_show', {id: internship.id}) }}">
+                                            {{ internship.title }}
+                                        </a>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                        {{ internship.location }} • {{ internship.workArrangementLabel }} • {{ internship.duration }}
+                                    </div>
+                                </td>
+
+                                <td style="padding: 1.15rem 1.25rem;">
+                                    <span class="badge badge-neutral">{{ internship.speciality }}</span>
+                                </td>
+
+                                <td style="padding: 1.15rem 1.25rem;">
+                                    <a href="{{ path('company_applications', {offer: internship.id}) }}" class="badge badge-primary" style="font-size: 0.825rem; text-decoration: none;">
+                                        <i data-lucide="users" style="width: 13px; height: 13px;"></i>
+                                        {{ internship.applications|length }} candidat{{ internship.applications|length > 1 ? 's' : '' }}
+                                    </a>
+                                </td>
+
+                                <td style="padding: 1.15rem 1.25rem; font-size: 0.85rem; color: var(--text-muted);">
+                                    {{ internship.deadline ? internship.deadline|date('d/m/Y') : 'Non renseignée' }}
+                                </td>
+
+                                <td style="padding: 1.15rem 1.25rem;">
+                                    {% if internship.status == 'published' %}
+                                        <span class="badge badge-success">Publiée</span>
+                                    {% elseif internship.status == 'draft' %}
+                                        <span class="badge badge-warning">Brouillon</span>
+                                    {% else %}
+                                        <span class="badge badge-neutral">Clôturée</span>
+                                    {% endif %}
+                                </td>
+
+                                <td style="padding: 1.15rem 1.25rem; text-align: right;">
+                                    <div style="display: inline-flex; gap: 0.4rem; align-items: center;">
+                                        {# Status toggle form #}
+                                        <form action="{{ path('company_internship_toggle_status', {id: internship.id}) }}" method="POST" style="margin: 0;">
+                                            {% if internship.status == 'published' %}
+                                                <input type="hidden" name="status" value="closed">
+                                                <button type="submit" class="btn btn-ghost btn-sm" title="Clôturer l'offre" onclick="return confirm('Clôturer cette offre aux nouvelles candidatures ?');">
+                                                    <i data-lucide="archive" style="width: 15px; height: 15px;"></i>
+                                                </button>
+                                            {% else %}
+                                                <input type="hidden" name="status" value="published">
+                                                <button type="submit" class="btn btn-ghost btn-sm" title="Publier l'offre">
+                                                    <i data-lucide="globe" style="width: 15px; height: 15px; color: var(--color-emerald-700);"></i>
+                                                </button>
+                                            {% endif %}
+                                        </form>
+
+                                        <a href="{{ path('company_internship_edit', {id: internship.id}) }}" class="btn btn-ghost btn-sm" title="Modifier l'offre">
+                                            <i data-lucide="edit-3" style="width: 15px; height: 15px;"></i>
+                                        </a>
+
+                                        <a href="{{ path('internship_show', {id: internship.id}) }}" class="btn btn-ghost btn-sm" title="Voir l'annonce publique">
+                                            <i data-lucide="external-link" style="width: 15px; height: 15px;"></i>
+                                        </a>
+
+                                        <form action="{{ path('company_internship_delete', {id: internship.id}) }}" method="POST" onsubmit="return confirm('Supprimer définitivement cette offre ?');" style="margin: 0;">
+                                            <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--color-rose-700);" title="Supprimer">
+                                                <i data-lucide="trash-2" style="width: 15px; height: 15px;"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="card" style="padding: 4rem; text-align: center;">
+                <i data-lucide="briefcase" style="width: 50px; height: 50px; color: var(--text-subtle); margin: 0 auto 1rem;"></i>
+                <h3 style="font-size: 1.25rem; font-weight: 700;">Vous n'avez pas encore publié d'offre</h3>
+                <p style="color: var(--text-muted); margin: 0.5rem auto 1.5rem; max-width: 450px;">
+                    Publiez dès aujourd'hui vos besoins en stage pour recevoir des candidatures qualifiées d'étudiants motivés.
+                </p>
+                <a href="{{ path('company_internship_new') }}" class="btn btn-primary">
+                    Créer ma première offre
+                </a>
+            </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

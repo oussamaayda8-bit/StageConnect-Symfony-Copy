@@ -1,0 +1,161 @@
+{# Modern SaaS Header & Navigation Bar (StageConnect) #}
+<header class="sc-navbar">
+    <div class="container sc-navbar-inner">
+        {# Logo #}
+        <a href="{{ path('app_home') }}" class="sc-logo" aria-label="Accueil StageConnect">
+            <div class="sc-logo-icon">
+                <i data-lucide="layers" style="width: 20px; height: 20px;"></i>
+            </div>
+            <div class="sc-logo-text">Stage<span>Connect</span></div>
+        </a>
+
+        {# Primary Navigation Links (Desktop) #}
+        <nav>
+            <ul class="sc-nav-links" id="mainNavLinks">
+                <li>
+                    <a href="{{ path('app_home') }}" class="sc-nav-link {% if app.request.attributes.get('_route') == 'app_home' %}active{% endif %}">
+                        {{ 'nav.home'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('internship_index') }}" class="sc-nav-link {% if app.request.attributes.get('_route') starts with 'internship_' %}active{% endif %}">
+                        {{ 'nav.find_internship'|trans }}
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ path('app_how_it_works') }}" class="sc-nav-link {% if app.request.attributes.get('_route') == 'app_how_it_works' %}active{% endif %}">
+                        {{ 'nav.how_it_works'|trans }}
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        {# User Controls & Action Buttons (Aligned Flex Container) #}
+        <div class="sc-nav-actions d-flex align-items-center gap-3">
+            {# 1. Bouton Mon Espace / Dashboard (si connecté) OU Connexion/Inscription #}
+            {% if app.user %}
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin_dashboard') }}" class="btn btn-primary btn-sm sc-dashboard-btn" title="{{ 'nav.administration'|trans }}">
+                        <i data-lucide="shield" style="width: 15px; height: 15px;"></i>
+                        <span class="sc-btn-label">{{ 'nav.administration'|trans }}</span>
+                    </a>
+                {% elseif is_granted('ROLE_COMPANY') %}
+                    <a href="{{ path('company_dashboard') }}" class="btn btn-primary btn-sm sc-dashboard-btn" title="{{ 'nav.company_space'|trans }}">
+                        <i data-lucide="briefcase" style="width: 15px; height: 15px;"></i>
+                        <span class="sc-btn-label">{{ 'nav.company_space'|trans }}</span>
+                    </a>
+                {% elseif is_granted('ROLE_STUDENT') %}
+                    <a href="{{ path('student_dashboard') }}" class="btn btn-primary btn-sm sc-dashboard-btn" title="{{ 'nav.my_space'|trans }}">
+                        <i data-lucide="layout-dashboard" style="width: 15px; height: 15px;"></i>
+                        <span class="sc-btn-label">{{ 'nav.my_space'|trans }}</span>
+                    </a>
+                {% endif %}
+
+                {# 2. Icône/Bouton Notifications #}
+                <a href="{{ path('app_notifications') }}" class="btn btn-ghost btn-sm sc-notification-btn" title="{{ 'nav.notifications'|trans }}" aria-label="{{ 'nav.notifications'|trans }}">
+                    <i data-lucide="bell" style="width: 18px; height: 18px;"></i>
+                    {% if app.user.unreadNotificationsCount > 0 %}
+                        <span class="sc-notification-badge">
+                            {{ app.user.unreadNotificationsCount }}
+                        </span>
+                    {% endif %}
+                </a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-ghost btn-sm">{{ 'nav.login'|trans }}</a>
+                <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm">
+                    <i data-lucide="user-plus" style="width: 15px; height: 15px;"></i>
+                    <span>{{ 'nav.register'|trans }}</span>
+                </a>
+            {% endif %}
+
+            {# 3. Bouton Toggle Dark/Light Mode #}
+            <button type="button" class="theme-toggle-btn" id="themeToggleBtn" 
+                title="{{ 'theme.toggle_dark'|trans }}"
+                aria-label="{{ 'theme.toggle_dark'|trans }}">
+                <span class="theme-toggle-thumb" id="themeToggleThumb">
+                    <span id="themeToggleIcon">☀️</span>
+                </span>
+            </button>
+
+            {# 4. Sélecteur de langue (Dropdown FR/AR/EN) #}
+            {% set currentLocale = app.request.locale|default('fr') %}
+            <div class="lang-switcher" id="langSwitcher">
+                <button type="button" class="lang-switcher-btn" id="langSwitcherBtn" aria-haspopup="true" aria-expanded="false" title="{{ 'lang.select'|trans }}">
+                    {% if currentLocale == 'fr' %}🇫🇷 FR
+                    {% elseif currentLocale == 'en' %}🇬🇧 EN
+                    {% else %}🇲🇦 AR
+                    {% endif %}
+                    <i data-lucide="chevron-down" style="width: 13px; height: 13px; margin-left: 2px;"></i>
+                </button>
+                <div class="lang-switcher-dropdown" id="langSwitcherDropdown" role="menu">
+                    <a href="{{ path('app_language_switch', {locale: 'fr'}) }}" class="lang-switcher-item {% if currentLocale == 'fr' %}active{% endif %}" role="menuitem">
+                        <span class="lang-flag">🇫🇷</span>
+                        <span>Français</span>
+                        <span class="lang-code">FR</span>
+                    </a>
+                    <a href="{{ path('app_language_switch', {locale: 'en'}) }}" class="lang-switcher-item {% if currentLocale == 'en' %}active{% endif %}" role="menuitem">
+                        <span class="lang-flag">🇬🇧</span>
+                        <span>English</span>
+                        <span class="lang-code">EN</span>
+                    </a>
+                    <a href="{{ path('app_language_switch', {locale: 'ar'}) }}" class="lang-switcher-item {% if currentLocale == 'ar' %}active{% endif %}" role="menuitem">
+                        <span class="lang-flag">🇲🇦</span>
+                        <span>العربية</span>
+                        <span class="lang-code">AR</span>
+                    </a>
+                </div>
+            </div>
+
+            {# 5. Bouton Déconnexion (Logout) #}
+            {% if app.user %}
+                <a href="{{ path('app_logout') }}" class="btn btn-outline btn-sm sc-logout-btn" title="{{ 'nav.logout'|trans }}" aria-label="{{ 'nav.logout'|trans }}">
+                    <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                    <span class="sc-logout-text">{{ 'nav.logout'|trans }}</span>
+                </a>
+            {% endif %}
+
+            {# Bouton Menu Mobile #}
+            <button class="sc-mobile-toggle" id="mobileMenuBtn" aria-label="Menu" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" style="width: 22px; height: 22px;"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+{# Mobile Drawer Navigation #}
+<div id="mobileDrawer" class="sc-mobile-drawer" style="display: none; background: var(--bg-card); border-bottom: 1px solid var(--border-light); padding: 1rem 1.5rem;">
+    <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0;">
+        <li><a href="{{ path('app_home') }}" class="sc-nav-link">{{ 'nav.home'|trans }}</a></li>
+        <li><a href="{{ path('internship_index') }}" class="sc-nav-link">{{ 'nav.find_internship'|trans }}</a></li>
+        <li><a href="{{ path('app_how_it_works') }}" class="sc-nav-link">{{ 'nav.how_it_works'|trans }}</a></li>
+        {% if not app.user %}
+            <li style="padding-top: 0.5rem; display: flex; gap: 0.5rem;">
+                <a href="{{ path('app_login') }}" class="btn btn-outline btn-sm btn-block">{{ 'nav.login'|trans }}</a>
+                <a href="{{ path('app_register') }}" class="btn btn-primary btn-sm btn-block">{{ 'nav.register'|trans }}</a>
+            </li>
+        {% else %}
+            <li style="padding-top: 0.5rem; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 0.5rem;">
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin_dashboard') }}" class="btn btn-primary btn-sm btn-block">
+                        <i data-lucide="shield" style="width: 15px; height: 15px;"></i>
+                        {{ 'nav.administration'|trans }}
+                    </a>
+                {% elseif is_granted('ROLE_COMPANY') %}
+                    <a href="{{ path('company_dashboard') }}" class="btn btn-primary btn-sm btn-block">
+                        <i data-lucide="briefcase" style="width: 15px; height: 15px;"></i>
+                        {{ 'nav.company_space'|trans }}
+                    </a>
+                {% elseif is_granted('ROLE_STUDENT') %}
+                    <a href="{{ path('student_dashboard') }}" class="btn btn-primary btn-sm btn-block">
+                        <i data-lucide="layout-dashboard" style="width: 15px; height: 15px;"></i>
+                        {{ 'nav.my_space'|trans }}
+                    </a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}" class="btn btn-outline btn-sm btn-block sc-logout-btn">
+                    <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                    {{ 'nav.logout'|trans }}
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</div>

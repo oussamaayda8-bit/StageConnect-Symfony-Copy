@@ -1,0 +1,117 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Compétences — StageConnect{% endblock %}
+
+{% block body %}
+<div class="dash-layout">
+    {{ include('student/_sidebar.html.twig') }}
+
+    <main class="dash-content">
+        <div class="dash-header">
+            <div>
+                <h1 class="dash-title">Gestion de mes compétences</h1>
+                <p class="dash-subtitle">Ces compétences alimentent l'algorithme de recommandation et apparaissent sur votre CV.</p>
+            </div>
+            <div>
+                <a href="{{ path('student_cv_builder') }}" class="btn btn-outline">
+                    <i data-lucide="file-badge" style="width: 16px; height: 16px;"></i>
+                    Visualiser sur mon CV
+                </a>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start;">
+            {# Current Skills List #}
+            <div class="card" style="padding: 2rem;">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+                    <span>Compétences enregistrées ({{ student ? student.skills|length : 0 }})</span>
+                </h2>
+
+                {% if student and student.skills|length > 0 %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem;">
+                        {% for stSkill in student.skills %}
+                            <div style="border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 1rem; display: flex; justify-content: space-between; align-items: center; background: #ffffff;">
+                                <div>
+                                    <div style="font-weight: 700; font-size: 0.95rem; color: var(--color-navy-950);">
+                                        {{ stSkill.skill.name }}
+                                    </div>
+                                    <div style="display: flex; gap: 0.4rem; align-items: center; margin-top: 0.25rem;">
+                                        <span class="badge {% if stSkill.level == 'expert' %}badge-success{% elseif stSkill.level == 'avancé' %}badge-primary{% else %}badge-neutral{% endif %}">
+                                            {{ stSkill.level|capitalize }}
+                                        </span>
+                                        <span style="font-size: 0.75rem; color: var(--text-muted);">{{ stSkill.skill.category }}</span>
+                                    </div>
+                                </div>
+
+                                <form action="{{ path('student_skills') }}" method="POST" onsubmit="return confirm('Supprimer cette compétence ?');" style="margin: 0;">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="skillId" value="{{ stSkill.id }}">
+                                    <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--color-rose-700); padding: 0.35rem;" title="Supprimer">
+                                        <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                        <i data-lucide="cpu" style="width: 40px; height: 40px; margin: 0 auto 0.75rem; color: var(--text-subtle);"></i>
+                        <p>Vous n'avez pas encore ajouté de compétences.</p>
+                        <p style="font-size: 0.85rem; margin-top: 0.25rem;">Utilisez le formulaire pour ajouter vos compétences clés.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Add Skill Form #}
+            <div class="card" style="padding: 1.75rem;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--color-navy-900); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <i data-lucide="plus-circle" style="width: 18px; height: 18px; color: var(--color-brand-600);"></i>
+                    Ajouter une compétence
+                </h3>
+
+                <form action="{{ path('student_skills') }}" method="POST">
+                    <input type="hidden" name="action" value="add">
+
+                    <div class="form-group">
+                        <label class="form-label" for="skillName">Nom de la compétence</label>
+                        <input list="skillsCatalogue" name="skillName" id="skillName" class="form-control" placeholder="ex. Symfony, React, Python..." required>
+                        <datalist id="skillsCatalogue">
+                            {% for sk in allSkills %}
+                                <option value="{{ sk.name }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="categorySelect">Catégorie</label>
+                        <select name="category" id="categorySelect" class="form-select">
+                            <option value="Technique">Technique / Développement</option>
+                            <option value="Data & IA">Data & IA</option>
+                            <option value="DevOps & Cloud">DevOps & Cloud</option>
+                            <option value="Sécurité">Sécurité</option>
+                            <option value="Design">Design & UI/UX</option>
+                            <option value="Langues">Langues</option>
+                            <option value="Soft Skills">Soft Skills</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="levelSelect">Niveau de maîtrise</label>
+                        <select name="level" id="levelSelect" class="form-select">
+                            <option value="débutant">Débutant (notions théoriques)</option>
+                            <option value="intermédiaire" selected>Intermédiaire (projets académiques)</option>
+                            <option value="avancé">Avancé (projets personnels ou stages)</option>
+                            <option value="expert">Expert (maîtrise approfondie)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                        Ajouter à mon profil
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{# Mobile Backdrop & Floating Mobile Trigger #}
+<div class="dash-sidebar-backdrop" id="dashSidebarBackdrop" aria-hidden="true"></div>
+
+<button type="button" class="dash-mobile-sidebar-btn" id="dashMobileSidebarBtn" aria-label="{{ 'nav.administration'|trans }}">
+    <i data-lucide="menu" style="width: 18px; height: 18px;"></i>
+    <span>{{ 'nav.my_space'|trans }}</span>
+</button>
+
+<aside class="dash-sidebar" id="dashSidebar" aria-label="{{ 'nav.administration'|trans }}">
+    <div class="dash-sidebar-inner">
+        {# Top Header with Space Badge and Collapse Toggle #}
+        <div class="dash-sidebar-header">
+            <div class="dash-sidebar-badge">
+                <span class="dash-sidebar-badge-dot" style="background: #6366f1; box-shadow: 0 0 0 3px #e0e7ff;"></span>
+                <span>{{ 'nav.administration'|trans }}</span>
+            </div>
+            
+            <button type="button" class="dash-sidebar-mobile-close" id="dashSidebarCloseBtn" aria-label="{{ 'nav.logout'|trans }}">
+                <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+            </button>
+
+            <button type="button" class="dash-sidebar-toggle-btn" id="dashSidebarToggleBtn" title="{{ 'dashboard.overview'|trans }}" aria-label="{{ 'dashboard.overview'|trans }}">
+                <i data-lucide="chevron-left" class="toggle-icon-collapse" style="width: 16px; height: 16px;"></i>
+                <i data-lucide="chevron-right" class="toggle-icon-expand" style="width: 16px; height: 16px;"></i>
+            </button>
+        </div>
+
+        {# Admin Profile Badge #}
+        <div class="dash-user-badge">
+            <div class="dash-avatar" style="background: linear-gradient(135deg, var(--color-navy-950), #4f46e5);" title="{{ 'nav.administration'|trans }}">
+                AD
+            </div>
+            <div class="dash-user-info">
+                <div class="dash-user-name">{{ 'nav.administration'|trans }}</div>
+                <div class="dash-user-role" style="color: #6366f1; font-weight: 700;">Super Admin</div>
+            </div>
+        </div>
+
+        {# Section 1: Dashboard #}
+        <div class="dash-nav-section-title">{{ 'dashboard.overview'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('admin_dashboard') }}" class="{% if app.request.attributes.get('_route') == 'admin_dashboard' %}active{% endif %}" data-tooltip="{{ 'dashboard.overview'|trans }}">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span class="dash-nav-label">{{ 'dashboard.overview'|trans }}</span>
+                </a>
+            </li>
+        </ul>
+
+        {# Section 2: Gestion & Modération #}
+        <div class="dash-nav-section-title">{{ 'admin.management'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('admin_users') }}" class="{% if app.request.attributes.get('_route') == 'admin_users' %}active{% endif %}" data-tooltip="{{ 'admin.users'|trans }}">
+                    <i data-lucide="users"></i>
+                    <span class="dash-nav-label">{{ 'admin.users'|trans }}</span>
+                </a>
+            </li>
+            <li class="dash-nav-item">
+                <a href="{{ path('admin_companies') }}" class="{% if app.request.attributes.get('_route') == 'admin_companies' %}active{% endif %}" data-tooltip="{{ 'admin.companies'|trans }}">
+                    <i data-lucide="shield-check"></i>
+                    <span class="dash-nav-label">{{ 'admin.companies'|trans }}</span>
+                </a>
+            </li>
+            <li class="dash-nav-item">
+                <a href="{{ path('admin_internships') }}" class="{% if app.request.attributes.get('_route') == 'admin_internships' %}active{% endif %}" data-tooltip="{{ 'admin.internships'|trans }}">
+                    <i data-lucide="briefcase"></i>
+                    <span class="dash-nav-label">{{ 'admin.internships'|trans }}</span>
+                </a>
+            </li>
+        </ul>
+
+        {# Section 3: Système #}
+        <div class="dash-nav-section-title">{{ 'admin.platform'|trans }}</div>
+        <ul class="dash-nav">
+            <li class="dash-nav-item">
+                <a href="{{ path('app_home') }}" data-tooltip="{{ 'admin.public_site'|trans }}" target="_blank">
+                    <i data-lucide="globe"></i>
+                    <span class="dash-nav-label">{{ 'admin.public_site'|trans }}</span>
+                </a>
+            </li>
+        </ul>
+
+    </div>
+</aside>

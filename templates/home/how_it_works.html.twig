@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Comment ça marche ? — StageConnect{% endblock %}
+
+{% block body %}
+<div class="container" style="padding-top: 3.5rem; padding-bottom: 5rem;">
+    <div style="text-align: center; max-width: 700px; margin: 0 auto 3.5rem;">
+        <span class="badge badge-primary" style="margin-bottom: 0.75rem;">Fonctionnement de la plateforme</span>
+        <h1 style="font-size: 2.75rem; font-weight: 850; color: var(--color-navy-950); letter-spacing: -0.02em;">
+            Une passerelle transparente entre talents et entreprises
+        </h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-top: 0.75rem; line-height: 1.6;">
+            StageConnect simplifie chaque étape du recrutement de stage : de la recherche intelligente jusqu'à la signature de la convention.
+        </p>
+    </div>
+
+    {# For Students Section #}
+    <div class="card" style="margin-bottom: 3rem; padding: 2.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-brand-50); color: var(--color-brand-600); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="graduation-cap" style="width: 22px; height: 22px;"></i>
+            </div>
+            <h2 style="font-size: 1.65rem; font-weight: 800; color: var(--color-navy-950);">Parcours pour les Étudiants</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.75rem;">
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-brand-600); margin-bottom: 0.5rem;">1. Profil & Compétences</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Créez un profil complet : formation, école/université, compétences techniques et niveau de maîtrise. Déposez votre CV PDF.
+                </p>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-brand-600); margin-bottom: 0.5rem;">2. Smart Matching</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Notre moteur calcule en temps réel votre score de compatibilité (0 à 100%) sur chaque offre et vous explique les critères (compétences, filière, lieu).
+                </p>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-brand-600); margin-bottom: 0.5rem;">3. Postulez en direct</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Envoyez votre candidature avec une lettre de motivation ciblée. Vos doublons sont automatiquement contrôlés.
+                </p>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-brand-600); margin-bottom: 0.5rem;">4. Suivi & Entretiens</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Suivez le statut de votre candidature étape par étape et recevez les invitations d'entretien directement dans votre espace.
+                </p>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <a href="{{ path('app_register_student') }}" class="btn btn-primary">Créer mon profil étudiant</a>
+        </div>
+    </div>
+
+    {# For Companies Section #}
+    <div class="card" style="padding: 2.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div style="width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--color-emerald-50); color: var(--color-emerald-700); display: flex; align-items: center; justify-content: center;">
+                <i data-lucide="building-2" style="width: 22px; height: 22px;"></i>
+            </div>
+            <h2 style="font-size: 1.65rem; font-weight: 800; color: var(--color-navy-950);">Parcours pour les Recruteurs & Entreprises</h2>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.75rem;">
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-emerald-700); margin-bottom: 0.5rem;">1. Profil Entreprise</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Présentez votre entreprise, secteur d'activité, localisation et logo. Bénéficiez d'un badge vérifié après validation.
+                </p>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-emerald-700); margin-bottom: 0.5rem;">2. Publication d'offres</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Publiez des offres détaillées : missions, compétences requises, mode de travail (sur site, hybride, télétravail), durée et indemnité.
+                </p>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-emerald-700); margin-bottom: 0.5rem;">3. Pipeline Candidats</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Consultez les candidatures triées par compatibilité, téléchargez les CV en un clic et gérez vos décisions (présélection, refus).
+                </p>
+            </div>
+            <div>
+                <div style="font-weight: 800; font-size: 1.1rem; color: var(--color-emerald-700); margin-bottom: 0.5rem;">4. Planification d'entretiens</div>
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+                    Fixez des créneaux d'entretien en visio ou présentiel avec notification automatique au candidat.
+                </p>
+            </div>
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <a href="{{ path('app_register_company') }}" class="btn btn-secondary">Créer un compte entreprise</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

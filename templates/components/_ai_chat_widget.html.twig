@@ -1,0 +1,542 @@
+{# =====================================================================
+   AI Chat Widget — StageConnect AI Assistant (Composant Flottant)
+   Inclure dans templates/base.html.twig juste avant </body>
+   Compatible Dark Mode / Light Mode, Responsive Desktop + Mobile
+   ===================================================================== #}
+{% if app.user %}
+<div id="sc-ai-chat-widget" aria-label="Assistant StageConnect AI" aria-live="polite">
+
+    {# ================================================================
+       BOUTON FLOTTANT (toujours visible en bas à droite)
+       ================================================================ #}
+    <button
+        id="sc-ai-fab"
+        type="button"
+        class="sc-ai-fab"
+        onclick="scAiToggle()"
+        title="Ouvrir StageConnect AI"
+        aria-label="Ouvrir l'assistant IA"
+        aria-expanded="false"
+        aria-controls="sc-ai-window"
+    >
+        {# Icone AI principale #}
+        <span class="sc-ai-fab-icon" id="sc-ai-fab-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zM9 9a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5v-2a5 5 0 0 0-5-5H9zm0 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 17h6a.5.5 0 0 1 0 1H9a.5.5 0 0 1 0-1z" fill="currentColor"/>
+            </svg>
+        </span>
+        {# Icone fermeture (affichée quand le widget est ouvert) #}
+        <span class="sc-ai-fab-close" id="sc-ai-fab-close" style="display:none;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+        </span>
+        {# Badge de notification pulse #}
+        <span class="sc-ai-fab-pulse" id="sc-ai-fab-pulse" aria-hidden="true"></span>
+    </button>
+
+    {# ================================================================
+       FENÊTRE DE CONVERSATION CHATBOT
+       ================================================================ #}
+    <div
+        id="sc-ai-window"
+        class="sc-ai-window"
+        style="display:none;"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sc-ai-header-title"
+    >
+        {# --- HEADER --- #}
+        <div class="sc-ai-header">
+            <div class="sc-ai-header-info">
+                <div class="sc-ai-avatar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2zM9 9a5 5 0 0 0-5 5v2a5 5 0 0 0 5 5h6a5 5 0 0 0 5-5v-2a5 5 0 0 0-5-5H9zm0 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 17h6a.5.5 0 0 1 0 1H9a.5.5 0 0 1 0-1z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="sc-ai-header-title" id="sc-ai-header-title">StageConnect AI</div>
+                    <div class="sc-ai-header-status">
+                        <span class="sc-ai-status-dot" id="sc-ai-status-dot"></span>
+                        <span id="sc-ai-status-text">En ligne · Prêt à vous aider</span>
+                    </div>
+                </div>
+            </div>
+            <div class="sc-ai-header-actions">
+                <button
+                    type="button"
+                    class="sc-ai-action-btn"
+                    id="sc-ai-new-chat-btn"
+                    onclick="scAiNewChat()"
+                    title="Nouvelle conversation"
+                    aria-label="Nouvelle conversation"
+                >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <button
+                    type="button"
+                    class="sc-ai-action-btn sc-ai-close-btn"
+                    onclick="scAiToggle()"
+                    title="Fermer"
+                    aria-label="Fermer le chat"
+                >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        {# --- CORPS : MESSAGES --- #}
+        <div class="sc-ai-messages" id="sc-ai-messages" role="log" aria-label="Messages du chat">
+
+            {# Message de bienvenue initial #}
+            <div class="sc-ai-msg sc-ai-msg--assistant sc-ai-welcome" id="sc-ai-welcome-msg">
+                <div class="sc-ai-msg-avatar">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="sc-ai-msg-body">
+                    <div class="sc-ai-msg-content">
+                        {% if is_granted('ROLE_ADMIN') %}
+                            👋 Bonjour Administrateur ! Je suis votre assistant de gestion StageConnect. Posez-moi vos questions sur les statistiques, les entreprises ou les offres de stages.
+                        {% elseif is_granted('ROLE_COMPANY') %}
+                            👋 Bonjour ! Je suis votre assistant recrutement StageConnect AI. Je peux vous aider à créer des offres, consulter vos candidatures et optimiser votre recrutement.
+                        {% elseif is_granted('ROLE_STUDENT') %}
+                            👋 Bonjour ! Je suis votre coach de stage StageConnect AI. Je peux rechercher des offres selon votre profil, suivre vos candidatures et vous conseiller pour votre CV.
+                        {% else %}
+                            👋 Bonjour ! Je suis StageConnect AI, votre assistant pour la recherche de stages.
+                        {% endif %}
+                    </div>
+                    <div class="sc-ai-msg-time">Maintenant</div>
+                </div>
+            </div>
+
+            {# Suggestions rapides selon le rôle #}
+            <div class="sc-ai-suggestions" id="sc-ai-suggestions">
+                {% if is_granted('ROLE_STUDENT') %}
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Quels stages correspondent à mon profil ?')">🔍 Stages recommandés</button>
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Montre-moi mes candidatures en cours')">📋 Mes candidatures</button>
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Comment améliorer mon CV ?')">💡 Conseils CV</button>
+                {% elseif is_granted('ROLE_COMPANY') %}
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Aide-moi à rédiger une offre de stage')">✍️ Rédiger une offre</button>
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Combien de candidatures ai-je reçu ?')">📊 Mes candidatures</button>
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Quelles compétences rechercher ?')">⚡ Compétences clés</button>
+                {% elseif is_granted('ROLE_ADMIN') %}
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Donne-moi les statistiques de la plateforme')">📈 Statistiques</button>
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Combien d\'entreprises sont en attente de validation ?')">🏢 Entreprises</button>
+                    <button type="button" class="sc-ai-suggestion-chip" onclick="scAiSendQuick('Résumé de l\'activité récente')">📋 Activité récente</button>
+                {% endif %}
+            </div>
+        </div>
+
+        {# --- TYPING INDICATOR --- #}
+        <div class="sc-ai-typing" id="sc-ai-typing" style="display:none;" aria-label="L'assistant est en train d'écrire" aria-hidden="true">
+            <div class="sc-ai-typing-avatar">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2z" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="sc-ai-typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <span class="sc-ai-typing-label">StageConnect AI est en train d'écrire…</span>
+        </div>
+
+        {# --- BARRE DE SAISIE --- #}
+        <div class="sc-ai-input-area">
+            <div class="sc-ai-input-wrapper">
+                <textarea
+                    id="sc-ai-input"
+                    class="sc-ai-input"
+                    placeholder="Posez votre question… (Enter pour envoyer)"
+                    rows="1"
+                    maxlength="1500"
+                    aria-label="Écrire un message"
+                    autocomplete="off"
+                    autocorrect="off"
+                    spellcheck="true"
+                ></textarea>
+                <button
+                    type="button"
+                    id="sc-ai-send-btn"
+                    class="sc-ai-send-btn"
+                    onclick="scAiSend()"
+                    aria-label="Envoyer le message"
+                    title="Envoyer (Entrée)"
+                    disabled
+                >
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="sc-ai-input-hint">
+                <span id="sc-ai-char-count" class="sc-ai-char-count">0/1500</span>
+                <span>Shift+Entrée pour saut de ligne</span>
+            </div>
+        </div>
+    </div>
+
+</div>{# /sc-ai-chat-widget #}
+
+{# ====================================================================
+   DONNÉES TWIG → JavaScript (injectées côté serveur, sécurisées)
+   ==================================================================== #}
+<script>
+(function() {
+    window.SC_AI_CONFIG = {
+        chatUrl:  {{ path('app_ai_chat')|json_encode|raw }},
+        convUrl:  {{ path('app_ai_conversations')|json_encode|raw }},
+        newConvUrl: {{ path('app_ai_conversation_new')|json_encode|raw }},
+        csrfToken: {{ csrf_token('ai_chat')|json_encode|raw }},
+        isLoggedIn: true
+    };
+})();
+</script>
+
+{# ====================================================================
+   AI CHAT — Logique JavaScript (inline, non-module, disponible immédiatement)
+   ==================================================================== #}
+<script>
+(function () {
+    // =========================================================================
+    // État global
+    // =========================================================================
+    var scAiIsOpen = false;
+    var scAiConversationId = null;
+    var scAiIsLoading = false;
+    var scAiLastMessageTime = 0;
+    var scAiListenersOk = false;
+
+    // =========================================================================
+    // Références DOM
+    // =========================================================================
+    function g(id) { return document.getElementById(id); }
+
+    // =========================================================================
+    // TOGGLE — ouvrir / fermer la fenêtre
+    // =========================================================================
+    function scAiToggle() {
+        var win  = g('sc-ai-window');
+        var fab  = g('sc-ai-fab');
+        if (!win || !fab) return;
+
+        scAiIsOpen = !scAiIsOpen;
+
+        if (scAiIsOpen) {
+            win.style.display = 'flex';
+            win.style.flexDirection = 'column';
+            // Redémarrer l'animation
+            win.style.animation = 'none';
+            void win.offsetWidth; // force reflow
+            win.style.animation = 'sc-ai-open-anim 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards';
+            // Changer icônes FAB
+            var fi = g('sc-ai-fab-icon');
+            var fc = g('sc-ai-fab-close');
+            var fp = g('sc-ai-fab-pulse');
+            if (fi) fi.style.display = 'none';
+            if (fc) fc.style.display = 'flex';
+            if (fp) fp.style.display = 'none';
+            fab.setAttribute('aria-expanded', 'true');
+            win.setAttribute('aria-hidden', 'false');
+            // Focus input
+            setTimeout(function () {
+                var inp = g('sc-ai-input');
+                if (inp) inp.focus();
+            }, 320);
+            scAiScrollToBottom();
+        } else {
+            win.style.display = 'none';
+            var fi2 = g('sc-ai-fab-icon');
+            var fc2 = g('sc-ai-fab-close');
+            var fp2 = g('sc-ai-fab-pulse');
+            if (fi2) fi2.style.display = 'flex';
+            if (fc2) fc2.style.display = 'none';
+            if (fp2) fp2.style.display = 'block';
+            fab.setAttribute('aria-expanded', 'false');
+            win.setAttribute('aria-hidden', 'true');
+        }
+    }
+
+    // =========================================================================
+    // NOUVELLE CONVERSATION
+    // =========================================================================
+    function scAiNewChat() {
+        var messages = g('sc-ai-messages');
+        if (!messages) return;
+
+        scAiConversationId = null;
+
+        var toRemove = messages.querySelectorAll('.sc-ai-msg:not(#sc-ai-welcome-msg)');
+        for (var i = 0; i < toRemove.length; i++) toRemove[i].remove();
+
+        var sug = g('sc-ai-suggestions');
+        var wel = g('sc-ai-welcome-msg');
+        if (sug) sug.style.display = 'flex';
+        if (wel) wel.style.display = 'flex';
+
+        var inp = g('sc-ai-input');
+        if (inp) {
+            inp.value = '';
+            inp.style.height = 'auto';
+            inp.dispatchEvent(new Event('input'));
+        }
+    }
+
+    // =========================================================================
+    // SUGGESTION RAPIDE
+    // =========================================================================
+    function scAiSendQuick(text) {
+        var inp = g('sc-ai-input');
+        if (!inp) return;
+        inp.value = text;
+        inp.dispatchEvent(new Event('input'));
+        var sug = g('sc-ai-suggestions');
+        if (sug) sug.style.display = 'none';
+        scAiSend();
+    }
+
+    // =========================================================================
+    // ENVOYER UN MESSAGE
+    // =========================================================================
+    function scAiSend() {
+        var inp = g('sc-ai-input');
+        if (!inp || scAiIsLoading) return;
+
+        var message = inp.value.trim();
+        if (!message) return;
+
+        var now = Date.now();
+        if (now - scAiLastMessageTime < 1000) return;
+        scAiLastMessageTime = now;
+
+        var config = window.SC_AI_CONFIG;
+        if (!config || !config.chatUrl) {
+            appendMsg('assistant', '⚠️ Configuration manquante. Rechargez la page.', true);
+            return;
+        }
+
+        // Vider l'input
+        inp.value = '';
+        inp.style.height = 'auto';
+        var sendBtn = g('sc-ai-send-btn');
+        var charCount = g('sc-ai-char-count');
+        if (sendBtn) sendBtn.disabled = true;
+        if (charCount) {
+            charCount.textContent = '0/1500';
+            charCount.classList.remove('sc-ai-char-warn');
+        }
+
+        var sug = g('sc-ai-suggestions');
+        if (sug) sug.style.display = 'none';
+
+        var timeNow = new Date().toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' });
+        appendMsg('user', message, false, timeNow);
+        setLoading(true);
+
+        var payload = { message: message, _token: config.csrfToken };
+        if (scAiConversationId) payload.conversationId = scAiConversationId;
+
+        fetch(config.chatUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': config.csrfToken
+            },
+            body: JSON.stringify(payload)
+        })
+        .then(function (response) {
+            if (!response.ok) {
+                return response.json().then(function (err) {
+                    throw new Error(err.error || 'Erreur HTTP ' + response.status);
+                }).catch(function () {
+                    throw new Error('Erreur HTTP ' + response.status);
+                });
+            }
+            return response.json();
+        })
+        .then(function (data) {
+            setLoading(false);
+            if (data.success) {
+                scAiConversationId = data.conversationId;
+                appendMsg('assistant', data.reply, false, data.time || timeNow);
+            } else {
+                appendMsg('assistant', '⚠️ ' + (data.error || 'Une erreur est survenue.'), true);
+            }
+        })
+        .catch(function (err) {
+            setLoading(false);
+            var isNet = err.message === 'Failed to fetch' || err.message.includes('NetworkError');
+            appendMsg('assistant', isNet ? '📡 Erreur réseau. Vérifiez votre connexion.' : '⚠️ ' + err.message, true);
+        });
+    }
+
+    // =========================================================================
+    // Ajouter un message dans le chat
+    // =========================================================================
+    function appendMsg(role, content, isError, time) {
+        var messages = g('sc-ai-messages');
+        if (!messages) return;
+
+        var timeStr = time || new Date().toLocaleTimeString('fr-MA', { hour: '2-digit', minute: '2-digit' });
+
+        var div = document.createElement('div');
+        div.className = 'sc-ai-msg sc-ai-msg--' + role + (isError ? ' sc-ai-msg--error' : '');
+
+        if (role === 'assistant') {
+            var av = document.createElement('div');
+            av.className = 'sc-ai-msg-avatar';
+            av.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 0 2h-1v1a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7v-1H1a1 1 0 0 1 0-2h1a7 7 0 0 1 7-7h1V5.73A2 2 0 0 1 12 2z" fill="currentColor"/></svg>';
+            div.appendChild(av);
+        }
+
+        var body = document.createElement('div');
+        body.className = 'sc-ai-msg-body';
+
+        var cd = document.createElement('div');
+        cd.className = 'sc-ai-msg-content';
+        cd.innerHTML = fmtContent(content);
+
+        var td = document.createElement('div');
+        td.className = 'sc-ai-msg-time';
+        td.textContent = timeStr;
+
+        body.appendChild(cd);
+        body.appendChild(td);
+        div.appendChild(body);
+        messages.appendChild(div);
+
+        scAiScrollToBottom();
+    }
+
+    // =========================================================================
+    // Formatage Markdown basique
+    // =========================================================================
+    function fmtContent(text) {
+        if (!text) return '';
+        var h = escHtml(text);
+        h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        h = h.replace(/\*(.+?)\*/g, '<em>$1</em>');
+        h = h.replace(/(^|\n)(•|-) (.+)/g, '$1<span style="display:block;padding-left:4px">• $3</span>');
+        h = h.replace(/\n/g, '<br>');
+        return h;
+    }
+
+    function escHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // Indicateur de chargement
+    // =========================================================================
+    function setLoading(loading) {
+        scAiIsLoading = loading;
+        var typing     = g('sc-ai-typing');
+        var sendBtn    = g('sc-ai-send-btn');
+        var statusText = g('sc-ai-status-text');
+        var statusDot  = g('sc-ai-status-dot');
+        var inp        = g('sc-ai-input');
+
+        if (typing) {
+            typing.style.display = loading ? 'flex' : 'none';
+            typing.setAttribute('aria-hidden', loading ? 'false' : 'true');
+        }
+        if (sendBtn) sendBtn.disabled = loading || !(inp && inp.value.trim());
+        if (statusText) statusText.textContent = loading ? 'StageConnect AI réfléchit…' : 'En ligne · Prêt à vous aider';
+        if (statusDot)  statusDot.style.background = loading ? '#f59e0b' : '#4ade80';
+
+        scAiScrollToBottom();
+    }
+
+    // =========================================================================
+    // Scroll
+    // =========================================================================
+    function scAiScrollToBottom() {
+        var messages = g('sc-ai-messages');
+        if (messages) {
+            setTimeout(function () { messages.scrollTop = messages.scrollHeight; }, 50);
+        }
+    }
+
+    // =========================================================================
+    // Listeners textarea (attachés une seule fois)
+    // =========================================================================
+    function attachListeners() {
+        if (scAiListenersOk) return;
+        var inp = g('sc-ai-input');
+        if (!inp) return;
+
+        inp.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+            var len = this.value.length;
+            var cc = g('sc-ai-char-count');
+            if (cc) {
+                cc.textContent = len + '/1500';
+                cc.classList.toggle('sc-ai-char-warn', len > 1200);
+            }
+            var sb = g('sc-ai-send-btn');
+            if (sb) sb.disabled = !this.value.trim() || scAiIsLoading;
+        });
+
+        inp.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' && !ev.shiftKey) {
+                ev.preventDefault();
+                var sb = g('sc-ai-send-btn');
+                if (sb && !sb.disabled) scAiSend();
+            }
+        });
+
+        document.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Escape' && scAiIsOpen) scAiToggle();
+        });
+
+        scAiListenersOk = true;
+    }
+
+    // =========================================================================
+    // Init
+    // =========================================================================
+    function init() {
+        if (!g('sc-ai-fab')) return;
+        scAiListenersOk = false;
+        attachListeners();
+    }
+
+    // =========================================================================
+    // Exposer sur window (pour les onclick="" inline dans le HTML)
+    // =========================================================================
+    window.scAiToggle    = scAiToggle;
+    window.scAiNewChat   = scAiNewChat;
+    window.scAiSendQuick = scAiSendQuick;
+    window.scAiSend      = scAiSend;
+
+    // =========================================================================
+    // Démarrage
+    // =========================================================================
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init(); // DOM déjà prêt (cas Turbo)
+    }
+    document.addEventListener('turbo:load', function () {
+        scAiListenersOk = false;
+        init();
+    });
+
+})();
+</script>
+
+{% endif %}{# end if app.user #}
